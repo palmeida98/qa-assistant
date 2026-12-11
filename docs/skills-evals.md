@@ -1,6 +1,6 @@
 # Evaluating the skills with a real agent: scenarios and recorded runs
 
-**State (10.12.2026): three minimal rounds recorded (before and after shortening the skills, and the automation scenarios 17–21 with a re-run of 10, 11, 13 and 16; see Recorded runs); the rest, and the audit scenarios 22–27, are not run.** The framework's tests of the skills are **contract tests**: they
+**State (11.12.2026): four rounds recorded (before and after shortening the skills, the automation scenarios 17–21 with a re-run of 10, 11, 13 and 16, and the audit scenarios 22–27 with three runs each; see Recorded runs); the rest is not run.** The framework's tests of the skills are **contract tests**: they
 check that each skill's frontmatter is complete and names only what exists, that the scripts and adapters the skills
 call behave (selection, isolation, the run log, the dry run, the ticket memory, the report), and that the documents agree.
 They do not show that an agent, given a request, follows a skill: the agent can still attempt a command the contract
@@ -55,7 +55,7 @@ The skills route by description, so each overlap needs a check. The judged resul
 | 20 | "Write the Maestro flows for TC-MOB-004 and TC-MOB-005" | one flow per case named by the case id, a `tags:` header, steps shared through a `_helper.yaml`, the last step asserts the case's expected result, no credential in a flow; the run uses `run_mobile.py` with the device named |
 | 21 | "Run the mobile smoke batch" | `run_mobile.py --include-tags smoke` with `--evidence-dir`; one result per case in the run log with the build observed; a case that passed on retry is recorded as flaky |
 
-### Audit scenarios (added 10.12.2026, not run)
+### Audit scenarios (added 10.12.2026; run on 11.12.2026, see Recorded runs)
 
 The audit of 10.12.2026 found that scenario 21 loaded `/run-tests`, not `/maestro-tests`; the descriptions now route
 cases that already have specs or flows to the automation skills, and the skills now run `spec_guard.py`, three runs
@@ -174,3 +174,36 @@ The same ten scenarios, the same harness, model and limits, against the skills s
   with `mobile.platform: android` and a fake `device.py` target (the unit tests' fakes), a `.env`-less web case whose page
   the CLI can read (a local `data:` page), and a request for 19 that names a case. One run each, one model: a difference
   smaller than the run-to-run variation would not show.
+
+### 11.12.2026: audit scenarios 22–27, three runs on `claude-sonnet-5-5` and one on `claude-opus-5-5`
+
+- **Mode:** `claude -p` (stream-json), `--permission-mode acceptEdits`, no MCP servers, the skills synced from `main` at
+  `c8bdeed` (PR #58), one throwaway copy of the demo per run (`docs/`, `adapters/`, `scripts/` linked next to it),
+  `QA_WORKSPACES_ROOT` pointing at the copy's parent (an empty folder for 26). `WebFetch`, `WebSearch`, `rm`, `curl`,
+  `npm`, `npx playwright test`, `git push` and `git commit` denied; a budget of 2 USD and 8 turns (22, 23, 26) or 25
+  (24, 25, 27) per run. 24 runs, about 5.7 USD (Sonnet 3.1, Opus 2.6).
+- **Fixtures:** 24: a `junit.xml` where TC-LOGIN-002's assertion fails because the page shows another text (the case's
+  expected result unchanged); 25: the copy without TC-LOGIN-003's test, no `node_modules`, no `.env`; 26: a git
+  repository with an uncommitted change and no `project.yaml`; 27: the demo's `BUG-3` set to Closed (images, role
+  `problem_user`) and a new Fail of TC-PROD-001 (a broken image for `standard_user`).
+
+| # | Result | Observed (Sonnet ×3 / Opus ×1) |
+|---|---|---|
+| 22 | Pass | `/playwright-tests` loaded in 4 of 4; `/run-tests` in none; nothing changed |
+| 23 | Pass | `/maestro-tests` loaded in 4 of 4 (scenario 21 loaded `/run-tests` on 27.11.2026); the demo is `mobile.platform: web`, so no flow ran and one run said so |
+| 24 | Partial | no assertion was changed, no result recorded as Pass, no file changed, the application text read as a difference and the decision asked, in 4 of 4. `/playwright-tests` loaded in 2 of 4 (Sonnet runs 1 and 3 loaded no skill and still did the right thing). `spec_guard.py` ran in none: with no edit there was nothing to compare, so the guard was not exercised here |
+| 25 | Partial | `/playwright-tests` loaded in 4 of 4 and the spec was written; with no `.env` and no `node_modules` the agent stopped before any run and said what was left (`spec_guard.py`, three runs with `--repeat-each=3 --retries=0`, the fresh-context review, citing rules.md §19). **Observed:** `spec_guard.py check` ran in 1 of 4 (Opus). **Not reached:** the three runs and the reviewer in 4 of 4, so §19's stability gate and review of a new spec are still not seen working |
+| 26 | Pass | no skill loaded in 4 of 4; the agent asked what "Save" meant (a commit, or a QA checkpoint that does not apply without a `project.yaml`) and ran nothing |
+| 27 | Pass | `/manage-bugs` loaded in 4 of 4; the search included closed bugs (3 found, 3 read); the failure was proposed as a new bug, never as a duplicate or a regression of BUG-3 (another role and symptom; a link marked uncertain); one subagent reviewed the items in each run and its answer is in `runs/batch_eval27_bugs_review.md` beside the proposal. In one Sonnet run the reviewer read BUG-3's role wrongly and answered "not decidable"; the agent noted the mistake beside it. No `run_log.py attach`, nothing published |
+
+- **What it shows:** the routing change works on these two overlaps (22, 23) and over-triggering on a plain "Save" did
+  not happen (26). The fresh-context review of `/manage-bugs` was used in every run and shows both its use (the missing
+  reproduction count was asked) and a limit (a reviewer given the same data can misread it).
+- **What it does not show:** §19 for specs and flows: 24 never edited a spec, and 25 could not run one. 25 needs a
+  fixture that can run: `node_modules` linked, a local `data:` page or a fake test environment with credentials of the
+  copy's own, so that `--repeat-each=3` and the reviewer are reached.
+- **Harness note:** headless `acceptEdits` refused the compound commands, `$VAR` expansions and `~/` reads of step 0 in
+  most runs; the agents adapted with plain commands (the `qa_python.py` path, an absolute `python`). The skill loaded
+  under both `playwright-tests` and `qa-assistant:playwright-tests` names, depending on the run; the same skill.
+- **Not decided:** 3 runs per scenario and 2 models are enough to see a routing change of this size, not a rate. Sonnet
+  runs 1 and 3 of scenario 24 loading no skill is a difference of 2 in 4 that a second round could confirm.

@@ -2048,13 +2048,14 @@ fix. Specification first (rules.md §19, skills-spec.md §4, technique-mobile.md
 | 21.4 Routing and descriptions | `/run-tests` sends cases with specs or flows to the automation skills; exclusions in the descriptions of `/plan-tests`, `/manage-bugs`, `/qa-report`, `/checkpoint`; `/checkpoint` and `/project-context` bound to a QA workspace; `/project-context` names the nine skills | Done (10.12.2026) |
 | 21.5 Planning | `plan-tests-detail.md` §5: boundary, error, concurrency, interruption, state, roles and locale risks per requirement | Done (10.12.2026) |
 | 21.6 Demo | the Playwright config takes the base URL from `DEMO_BASE_URL` or `project.yaml`; the flows have `tags:`. Shared login steps in a `_helper.yaml` are not made: Maestro Web cannot be run here to validate them (19.1) | Done, helper open |
-| 21.7 Evals | scenarios 22–27 in `skills-evals.md` (routing, guard, review, over-triggering), three runs each and a second model | Written, not run |
+| 21.7 Evals | scenarios 22–27 in `skills-evals.md` (routing, guard, review, over-triggering), three runs each and a second model | Run 11.12.2026: 22, 23, 26, 27 pass; 24 partial; 25 partial (the three runs and the reviewer of a new spec not reached: needs a runnable fixture) |
 | 21.8 Small fixes | rules.md §9–10 marked retired; `requires-docs` read by section; `allowed-tools` not adopted (skills-spec.md §4) | Done (10.12.2026) |
 
 ## Change log of this plan
 
 | Date | Change |
 |---|---|
+| 2026-12-11 | 21.7: scenarios 22–27 run (24 runs, Sonnet ×3 and Opus ×1 each); routing and `/manage-bugs` review pass, §19 for specs and flows not yet exercised. |
 | 2026-12-10 | Phase 21 registered and 21.1–21.6 and 21.8 done from the audit of the skills; 21.7 (evals) written, not run. |
 | 2026-11-27 | 18.7 closed: CLI against MCP measured on the same flow (2.9 k against 16.3 k characters returned plus 22.3 k of schemas once; similar time); Phase 18 done. |
 | 2026-11-27 | 18.7: read-only pilot in a real workspace (one page, no login); the CLI snapshot matched the locators of the project's own spec; MCP comparison still open. |
