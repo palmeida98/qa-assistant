@@ -1,6 +1,6 @@
 ---
 name: run-tests
-description: "Runs approved test cases or a planned batch on mobile (Android or iOS), web or an API with the tools available, and records results and evidence in the run log. Use for 'test the Account flow on the iPhone', 'run the batch', 'retest TC-…', 'test the API'. Analysing or planning only is /analyze-ticket or /plan-tests."
+description: "Runs approved test cases or a planned batch on mobile (Android or iOS), web or an API with the tools available, and records results and evidence in the run log. Use for 'test the Account flow on the iPhone', 'run the batch', 'retest TC-…', 'test the API'. Analysing or planning only is /analyze-ticket or /plan-tests; cases that already have Playwright specs or Maestro flows run with /playwright-tests or /maestro-tests."
 argument-hint: "<batch name | TC-… ids> [android|ios|web|api]"
 metadata:
   intent: "Run cases on the platform approved, classify each result and record it with its evidence."
@@ -12,21 +12,22 @@ metadata:
   approvals: "The user's request to test covers the run on the platforms, environment and targets it names, with no second approval of a plan made for it (rules.md section 5); another platform, environment or target is asked. A workspace whose CLAUDE.md asks for more (an approval of each platform's run) keeps it (rules.md section 8). Steps the project assigns to the user (logins, links, permissions, airplane mode) stay theirs."
   failures: "No target or a missing tool: those cases Blocked (environment), never Pass, the others go on. A tool failure (capture, driver, timeout): one retry, then Blocked (tool), never a defect on its own. A doubt: Question."
   resume: "The run log of the batch: a case with a result and enough evidence is not run again; a build that changed means a new batch."
-  requires-scripts: "scripts/run_log.py, scripts/approvals.py, scripts/device.py, scripts/run_mobile.py, scripts/api_request.py, scripts/audit_a11y.py, scripts/qa_python.py"
+  requires-scripts: "scripts/workspace_select.py, scripts/run_log.py, scripts/approvals.py, scripts/device.py, scripts/run_mobile.py, scripts/api_request.py, scripts/audit_a11y.py, scripts/quarantine.py, scripts/qa_python.py"
   requires-docs: "procedures/rules.md, procedures/preflight.md, procedures/approvals.md, procedures/quarantine.md, procedures/run-mobile.md, procedures/run-web.md, procedures/run-api.md, procedures/run-accessibility.md, procedures/run-tests-detail.md, methodology.md"
-  requires-tools: "maestro, adb, emulator, android-driver, mobile, xcrun, ios-wda, build, node, playwright-cli, qa-audit, browser, mcp, .env"
+  requires-tools: "maestro, adb, emulator, android-driver, mobile, xcrun, ios-simulator, ios-wda, build, node, playwright-cli, qa-audit, browser, mcp, .env"
   routes: "functional-web: procedures/run-web.md; exploratory: procedures/run-web.md; api: procedures/run-api.md; accessibility: procedures/run-accessibility.md; mobile: procedures/run-mobile.md"
   next-check: "yes"
 ---
 
-0. Preflight (read only), once per skill and workspace in a session while project.yaml and the checkout stay the
-   same. A run started by a launcher that already validated the workspace uses those paths instead; a check that cannot run leaves its cases Blocked, never assumed.
-   Otherwise find <qa>: $QA_ASSISTANT_ROOT, else "root" in ~/.claude/skills/.qa-assistant-source.json, else
-   ../../../qa-assistant from the workspace (other layouts: procedures/preflight.md). `python` is what `python3 <qa>/scripts/qa_python.py` prints. Then:
+0. Preflight (read only), once per skill and workspace in a session; under a launcher that already validated the
+   workspace its paths are used, and a check that cannot run leaves its cases Blocked, never assumed. Find <qa>:
+   $QA_ASSISTANT_ROOT, else "root" in ~/.claude/skills/.qa-assistant-source.json, else ../../../qa-assistant from the
+   workspace (other layouts: procedures/preflight.md). `python` is what `python3 <qa>/scripts/qa_python.py` prints:
    python <qa>/scripts/workspace_select.py preflight --skill run-tests [<project id or name>] [--workspace <path>]
-   Exit 0: go on. Other exits and the `Route:`, `Next:`, `Ready:` lines: <qa>/docs/procedures/preflight.md.
-   <qa> or the script missing, or exit 3: stop and show it. Documents are in <qa>/docs/, and the rules of
-   <qa>/docs/procedures/rules.md apply to every step below. Commands of steps 1 and 3 to 6: procedures/run-tests-detail.md.
+   Exit 0: go on. Other exits, `Route:`, `Next:`, `Ready:`: <qa>/docs/procedures/preflight.md. <qa> or the script
+   missing, or exit 3: stop and show it. Documents are in <qa>/docs/; the rules of
+   <qa>/docs/procedures/rules.md apply to every step below.
+   Commands of steps 1 and 3 to 6: procedures/run-tests-detail.md.
 1. What to run: a batch of batches/ (from /plan-tests), or cases the user names (a retest included). More than a named retest and no batch: /plan-tests first; under the same request to test
    the run follows the plan without asking to approve it again, unless the workspace's CLAUDE.md asks for that
    approval (then wait, and say which rule). A case not in the library: /plan-tests. With quarantines: quarantine.py scope first and on every resume.

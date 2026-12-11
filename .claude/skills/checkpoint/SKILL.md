@@ -1,10 +1,10 @@
 ---
 name: checkpoint
-description: "Validates and saves the session's state: results in the run log, a short resume point in context.md, decisions, blockers and next steps, and the list of what is recorded locally versus still to apply or publish. Applies a batch to the workbook or tracker only after the user confirms it. Use for 'save', 'save the state', 'checkpoint', 'close the session', 'before I leave', and every 15 to 20 cases."
+description: "Validates and saves the session's state: results in the run log, a short resume point in context.md, decisions, blockers and next steps, and the list of what is recorded locally versus still to apply or publish. Applies a batch to the workbook or tracker only after the user confirms it. Use for 'save the QA state', 'checkpoint', 'close the session', 'before I leave' in a QA workspace, and every 15 to 20 cases. Not for saving a file, committing code or a report (/qa-report)."
 argument-hint: "[batch to apply]"
 metadata:
   intent: "Keep the workspace's memory consistent and resumable, and show what is still pending application or publication."
-  inputs: "The session's results and decisions; the batch to apply when the user confirms it."
+  inputs: "The session's results and decisions; the batch to apply once confirmed."
   config: "run_log; the tracker's section (excel:, jira:, azure_devops:); the workspace's CLAUDE.md rules on commits and approvals."
   tools: "run_log.py, qa_report.py audit, compact_context.py, workspace_git.py status; the adapters for applying."
   outputs: "context.md updated; the consistency check; the pending list (batches to apply, bugs to review or publish, comments, uncommitted files, commits not pushed)."
@@ -13,18 +13,19 @@ metadata:
   failures: "An inconsistency (Question open, evidence missing, a case repeated) is shown and the batch is not applied. The adapters' exit codes are followed, nothing is forced."
   resume: "context.md is the resume point; the detail stays in runs/, analysis/, memory/ and archive/context/."
   requires-modules: "adapters.excel, adapters.tracker"
-  requires-scripts: "scripts/run_log.py, scripts/qa_report.py, scripts/compact_context.py, scripts/workspace_git.py, scripts/pbi_state.py, scripts/quarantine.py, scripts/archive_check.py, scripts/qa_python.py"
+  requires-scripts: "scripts/workspace_select.py, scripts/run_log.py, scripts/qa_report.py, scripts/compact_context.py, scripts/workspace_git.py, scripts/pbi_state.py, scripts/quarantine.py, scripts/archive_check.py, scripts/qa_python.py"
   requires-docs: "procedures/rules.md, procedures/preflight.md, procedures/apply.md, procedures/quarantine.md, procedures/checkpoint-detail.md, methodology.md, technique-excel.md"
   requires-tools: "git"
 ---
 
-0. Preflight (read only), once per skill and workspace in a session. A run started by a launcher that already validated the workspace uses those paths
-   instead; a check that cannot run leaves its cases Blocked, never assumed. Otherwise find <qa> (the root of qa-assistant): $QA_ASSISTANT_ROOT, else "root" in ~/.claude/skills/.qa-assistant-source.json, else
-   ../../../qa-assistant from the workspace. `python` below is what `python3 <qa>/scripts/qa_python.py` prints. Then:
+0. Preflight (read only), once per skill and workspace in a session; under a launcher that already validated the
+   workspace its paths are used, and a check that cannot run leaves its cases Blocked, never assumed. Find <qa>:
+   $QA_ASSISTANT_ROOT, else "root" in ~/.claude/skills/.qa-assistant-source.json, else ../../../qa-assistant from the
+   workspace (other layouts: procedures/preflight.md). `python` is what `python3 <qa>/scripts/qa_python.py` prints:
    python <qa>/scripts/workspace_select.py preflight --skill checkpoint [<project id or name>] [--workspace <path>]
-   Exit 0: go on; other exits, `Route:`, `Next:`, `Ready:`: <qa>/docs/procedures/preflight.md.
-   <qa> or the script missing, or exit 3: stop and show it. Documents named without a folder are in
-   <qa>/docs/ (procedures/ inside), and the rules of <qa>/docs/procedures/rules.md apply to every step below.
+   Exit 0: go on. Other exits, `Route:`, `Next:`, `Ready:`: <qa>/docs/procedures/preflight.md. <qa> or the script
+   missing, or exit 3: stop and show it. Documents are in <qa>/docs/; the rules of
+   <qa>/docs/procedures/rules.md apply to every step below.
 1. Save every result of the session not yet in a run log with run_log.py (apply.md steps 1 to 3; attach for evidence or a bug). Never write to history/. A Question stays Question until the user answers it; then run_log.py resolve (apply.md, "Resolving a Question"), which is not applying and never replaces an
    approval the project's rules ask for. Steps 1 to 4 need none.
 2. Validate (read only): python <qa>/scripts/qa_report.py <workspace> audit --since <date of the session>

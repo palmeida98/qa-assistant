@@ -1,6 +1,6 @@
 ---
 name: manage-bugs
-description: "Investigates failures, looks for existing bugs (open and closed) and prepares bug proposals or updates of existing bugs for one batch review; records the approved ones in the run log. Use for 'prepare the bugs', 'is this a known bug?', 'review the bugs of the batch', 'log this failure', after /run-tests."
+description: "Investigates failures, looks for existing bugs (open and closed) and prepares bug proposals or updates of existing bugs for one batch review; records the approved ones in the run log. Use for 'prepare the bugs', 'is this a known bug?', 'review the bugs of the batch', 'log this failure', after /run-tests. Running or retesting is /run-tests; applying to the workbook or tracker is /checkpoint."
 argument-hint: "[batch name]"
 metadata:
   intent: "Turn the failures of a run into reviewed bug proposals, without duplicates and without publishing on its own."
@@ -13,18 +13,18 @@ metadata:
   failures: "The tracker out of reach: said, and the search stays pending, never skipped silently. Not reproducible or unclear: Question, not a bug."
   resume: "The review file and the run log; an item already approved or published (memory/pbi/ record, tracker key) is never proposed or published again."
   requires-modules: "adapters.excel, adapters.tracker"
-  requires-scripts: "scripts/run_log.py, scripts/qa_python.py"
+  requires-scripts: "scripts/workspace_select.py, scripts/run_log.py, scripts/pbi_state.py, scripts/qa_python.py"
   requires-docs: "procedures/rules.md, procedures/preflight.md, procedures/bugs.md, procedures/quarantine.md, procedures/manage-bugs-detail.md, methodology.md"
 ---
 
-0. Preflight (read only), once per skill and workspace in a session while project.yaml and the checkout stay the
-   same. A run started by a launcher that already validated the workspace (the prompt of the workspace's CI) uses those paths
-   instead; a check that cannot run leaves its cases Blocked, never assumed. Otherwise find <qa>, the root of qa-assistant: $QA_ASSISTANT_ROOT, else "root" in ~/.claude/skills/.qa-assistant-source.json, else
-   ../../../qa-assistant from the workspace. `python` below is what `python3 <qa>/scripts/qa_python.py` prints. Then:
+0. Preflight (read only), once per skill and workspace in a session; under a launcher that already validated the
+   workspace its paths are used, and a check that cannot run leaves its cases Blocked, never assumed. Find <qa>:
+   $QA_ASSISTANT_ROOT, else "root" in ~/.claude/skills/.qa-assistant-source.json, else ../../../qa-assistant from the
+   workspace (other layouts: procedures/preflight.md). `python` is what `python3 <qa>/scripts/qa_python.py` prints:
    python <qa>/scripts/workspace_select.py preflight --skill manage-bugs [<project id or name>] [--workspace <path>]
-   Exit 0: show what it printed and go on. Any other exit, and the `Route:`, `Next:` and `Ready:` lines: <qa>/docs/procedures/preflight.md.
-   <qa> or the script missing, or exit 3: stop and show what it says. Documents named without a folder are in
-   <qa>/docs/ (procedures/ inside it), and the rules of <qa>/docs/procedures/rules.md apply to every step below.
+   Exit 0: go on. Other exits, `Route:`, `Next:`, `Ready:`: <qa>/docs/procedures/preflight.md. <qa> or the script
+   missing, or exit 3: stop and show it. Documents are in <qa>/docs/; the rules of
+   <qa>/docs/procedures/rules.md apply to every step below.
 1. Collect the batch's failures (run log) and evidence; procedures/bugs.md gives the search, format and run log fields.
 2. Investigate each: criteria in procedures/manage-bugs-detail.md.
 3. Search before proposing (procedures/bugs.md, --include-closed for a possible regression); say how many were found and read. Similar symptoms do not prove the same defect: it needs the
@@ -35,7 +35,9 @@ metadata:
    separate bugs, related when a link is known. A link not shown stays uncertain and is said so. A platform not tested
    is never named as affected or validated. A defect that reproduces needs no root cause: say when unknown. The
    same defect already open on the other platform: propose a comment on that bug, not a new one (rules.md section 8).
-5. Write the batch review in runs/<batch>_bugs_review.md: per item the proposal in the project's bug format. Present all items together at the end and wait.
+5. Write the batch review in runs/<batch>_bugs_review.md: per item the proposal in the project's bug format. Before
+   presenting it, the fresh-context review of rules.md section 19 checks each duplicate, not-a-bug and grouping
+   decision against the evidence alone; a disagreement is shown beside the item. Present all items together and wait.
    Priority and severity (`run_log.py defect-rule`): procedures/manage-bugs-detail.md.
 6. After the user approves an item, record it in the run log (procedures/bugs.md steps 6 to 10); a case that already
    has its result keeps it:

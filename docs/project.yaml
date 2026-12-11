@@ -72,6 +72,8 @@ mobile:
   #                            #   version. The observed build is read from the device; the run's is in the run log (technique-mobile.md §1.4)
   # permissions: {grant: [], revoke: []}   # e.g. grant: [android.permission.POST_NOTIFICATIONS]
   # serial: ""                 # a real device or a running emulator (default: the only device connected)
+  # (opt.) iOS (technique-mobile.md §1.5): runs on a simulator through Maestro; the preflight checks xcrun and Maestro
+  # ios: {app_id: ""}          # the bundle id; add wda_url only to keep the unsupported physical-iPhone path (WDA)
   # (opt.) conversational mode (scripts/device.py, technique-mobile.md §4.1):
   # send_label: "Send"         # label of the send control (text or list)
   # ignore_labels: []          # the app's chrome, dropped from what `send` prints

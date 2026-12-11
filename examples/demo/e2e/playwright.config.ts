@@ -14,6 +14,15 @@ if (existsSync(envFile)) {
   }
 }
 
+// Base URL (playwright-tests-detail.md, Layout): DEMO_BASE_URL when set (the workspace's .env or the CI), else the
+// test environment of the demo's project.yaml. Never a URL written here or in a spec.
+const projectYaml = resolve(__dirname, "..", "project.yaml");
+const testEnvironment = existsSync(projectYaml)
+  ? readFileSync(projectYaml, "utf8").match(/^\s+test:\s*"([^"]+)"/m)?.[1]
+  : undefined;
+const baseURL = process.env.DEMO_BASE_URL || testEnvironment;
+if (!baseURL) throw new Error("no base URL: set DEMO_BASE_URL or environments.test in project.yaml");
+
 // Auditing states in the middle of the specs (qa-audit check, docs/qa-audit.md section 22): with QA_AUDIT_CDP_PORT
 // defined, Chromium opens that debugging port (only on 127.0.0.1) and runs one worker at a time
 // (each worker would open a browser on the same port). Without the variable, the auditing specs are skipped.
@@ -26,7 +35,7 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0, // technique-browser 9: one retry only for environment failures
   reporter: [["list"], ["junit", { outputFile: "test-results/junit.xml" }]],
   use: {
-    baseURL: "https://www.saucedemo.com",
+    baseURL,
     channel: process.env.CI ? undefined : "chrome",
     trace: "retain-on-failure",
     launchOptions: cdpPort ? { args: [`--remote-debugging-port=${cdpPort}`] } : {},

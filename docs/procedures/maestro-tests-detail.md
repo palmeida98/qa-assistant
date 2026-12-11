@@ -154,6 +154,19 @@ timeout), but not the PNG captures and not Maestro's own `~/.maestro/tests/`, wh
 must never be copied into it. Screens can show a credential or personal data: review the
 folder before it is shared or committed (the workspace's `.gitignore` decides what is versioned).
 
+## Before the first result of a new or changed flow (rules.md section 19)
+
+```text
+python <qa>/scripts/spec_guard.py <workspace> check            # exit 1: findings the review must justify
+python <qa>/scripts/spec_guard.py <workspace> changed          # the flows that run three times
+python <qa>/scripts/run_mobile.py <workspace> <changed flows> --serial <device> --output runs/mobile_<date>_<nn>_r1.json
+```
+
+The run is repeated with `_r2` and `_r3`; a flow that does not give the same status three times is flaky. Helpers
+(`_*.yaml`) are checked for weakening but need no final assertion. The fresh-context reviewer gets the case, the
+flow's diff, the guard's findings and the report; its answer goes to `runs/<batch>_review.md`, and a disagreement makes
+the case a Question.
+
 ## From the report to the run log
 
 1. `python scripts/run_log.py <ws> mode <batch> "flows: Maestro flows in <mobile.flows> (N2)"` once, before any result.
