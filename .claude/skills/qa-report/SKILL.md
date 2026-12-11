@@ -1,6 +1,6 @@
 ---
 name: qa-report
-description: "Audits the run logs and produces a traceable QA report by platform, build, feature, result and risk, with reconciled totals, plus a short summary ready to share with the team. Use for 'prepare the Android and iOS status for the team', 'report', 'how far are we', 'summary for the team'."
+description: "Audits the run logs and produces a traceable QA report by platform, build, feature, result and risk, with reconciled totals, plus a short summary ready to share with the team. Use for 'prepare the Android and iOS status for the team', 'report', 'how far are we', 'summary for the team'. Saving the session or applying results is /checkpoint; it never posts the report."
 argument-hint: "[batch|PBI|since YYYY-MM-DD] [platform]"
 metadata:
   intent: "Report what was really tested, on which platform and build, with totals that add up and the risks that remain."
@@ -12,18 +12,18 @@ metadata:
   approvals: "None to write the report or the dashboard. A change to a workbook (e.g. its summary's formulas) is not done here: it goes to /checkpoint, with its dry run and approval. Sending or posting the report anywhere is the user's."
   failures: "Results without platform or build are reported as unknown, never folded into another platform. Totals that do not reconcile: the report says so and stops short of percentages. A platform in scope with no result is reported as not tested, never as passed."
   resume: "The run logs are the source; the report is generated again from them, never edited by hand."
-  requires-scripts: "scripts/qa_report.py, scripts/quarantine.py, scripts/build_dashboard.py, scripts/qa_python.py"
+  requires-scripts: "scripts/workspace_select.py, scripts/qa_report.py, scripts/quarantine.py, scripts/build_dashboard.py, scripts/qa_python.py"
   requires-docs: "procedures/rules.md, procedures/preflight.md, procedures/report.md, procedures/quarantine.md, methodology.md"
 ---
 
-0. Preflight (read only), once per skill and workspace in a session while project.yaml and the checkout stay the
-   same. A run started by a launcher that already validated the workspace (the prompt of the workspace's CI) uses those paths
-   instead; a check that cannot run leaves its cases Blocked, never assumed. Otherwise find <qa>, the root of qa-assistant: $QA_ASSISTANT_ROOT, else "root" in ~/.claude/skills/.qa-assistant-source.json, else
-   ../../../qa-assistant from the workspace (../../qa-assistant when directly under the root; in the demo, ../..). `python` in every command below is the interpreter that `python3 <qa>/scripts/qa_python.py` prints. Then:
+0. Preflight (read only), once per skill and workspace in a session; under a launcher that already validated the
+   workspace its paths are used, and a check that cannot run leaves its cases Blocked, never assumed. Find <qa>:
+   $QA_ASSISTANT_ROOT, else "root" in ~/.claude/skills/.qa-assistant-source.json, else ../../../qa-assistant from the
+   workspace (other layouts: procedures/preflight.md). `python` is what `python3 <qa>/scripts/qa_python.py` prints:
    python <qa>/scripts/workspace_select.py preflight --skill qa-report [<project id or name>] [--workspace <path>]
-   Exit 0: show it and go on. Any other exit, and the `Route:`, `Next:` and `Ready:` lines: <qa>/docs/procedures/preflight.md.
-   <qa> or the script missing, or exit 3: stop and show what it says (nothing is installed or changed). Documents named without a folder are in
-   <qa>/docs/, and the rules of <qa>/docs/procedures/rules.md apply to every step below.
+   Exit 0: go on. Other exits, `Route:`, `Next:`, `Ready:`: <qa>/docs/procedures/preflight.md. <qa> or the script
+   missing, or exit 3: stop and show it. Documents are in <qa>/docs/; the rules of
+   <qa>/docs/procedures/rules.md apply to every step below.
 1. Fix and say the scope (batches, date, platform, PBI, plan). Then audit and count, from <qa>:
    python <qa>/scripts/qa_report.py <workspace> audit [--batch <b> ...] [--since <date>]
    python <qa>/scripts/qa_report.py <workspace> totals [--batch <b> ...] [--since <date>] [--plan batches/<p>.yaml]

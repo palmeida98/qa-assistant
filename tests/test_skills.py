@@ -107,7 +107,7 @@ class Skills(unittest.TestCase):
     def test_each_requirement_can_be_checked(self):
         import validate_project
         known_tools = {"git", "python", ".env", "skills", "libreoffice", "node", "qa-audit", "browser", "maestro", "adb",
-                       "emulator", "android-driver", "mobile", "xcrun", "ios-wda", "build", "mcp", "spec", "playwright-cli"}
+                       "emulator", "android-driver", "mobile", "xcrun", "ios-simulator", "ios-wda", "build", "mcp", "spec", "playwright-cli"}
         for name in names():
             doc = sync_skills.skill_doc(os.path.join(SKILLS, name, "SKILL.md"))
             with self.subTest(skill=name):
@@ -140,6 +140,31 @@ class Skills(unittest.TestCase):
                 workspace_select.parser().parse_args(m.group(1).split())
                 self.assertLess(text.index("preflight"), text.index("\n1. "))
                 self.assertLess(text.index("<qa>/docs/"), text.index("\n1. "), "say where the documents are in step 0")
+
+    def test_step_0_is_the_same_text_in_every_skill(self):
+        # skills-spec.md section 4: one canonical step 0, followed at most by one line naming the detail procedure
+        with open(os.path.join(DOCS, "skills-spec.md"), encoding="utf-8") as f:
+            canonical = re.search(r"```text\n(0\. Preflight.*?)\n```", f.read(), re.DOTALL).group(1)
+        for name in names():
+            text = skill_text(name)
+            step0 = text[text.index("\n0. Preflight") + 1:text.index("\n1. ")]
+            expected = canonical.replace("<skill>", name)
+            with self.subTest(skill=name):
+                self.assertTrue(step0.startswith(expected), "step 0 differs from skills-spec.md section 4")
+                rest = step0[len(expected):].strip()
+                self.assertTrue(not rest or (rest.count("\n") == 0 and "-detail.md" in rest), rest)
+
+    def test_every_script_the_body_runs_is_declared(self):
+        # skills-spec.md section 4: requires-scripts names every script of scripts/ the skill runs (audit 10.12.2026)
+        for name in names():
+            doc = sync_skills.skill_doc(os.path.join(SKILLS, name, "SKILL.md"))
+            declared = {os.path.basename(x) for x in sync_skills.listed(doc, "requires-scripts")}
+            body = skill_text(name).split("\n---\n", 1)[1]
+            used = {s for s in re.findall(r"(?<![\w.-])([a-z_]+\.py)\b", body)
+                    if os.path.isfile(os.path.join(ROOT, "scripts", s))}
+            with self.subTest(skill=name):
+                self.assertLessEqual({"workspace_select.py", "qa_python.py"}, declared)
+                self.assertLessEqual(used, declared, f"{name} runs {sorted(used - declared)} without requires-scripts")
 
     def test_nothing_in_a_skill_depends_only_on_the_old_relative_path(self):
         for name in names():

@@ -15,18 +15,18 @@ metadata:
   requires-modules: "adapters.tickets"
   requires-config: "tickets"
   requires-tools: "spec"
+  requires-scripts: "scripts/workspace_select.py, scripts/qa_python.py"
   requires-docs: "procedures/rules.md, procedures/preflight.md, procedures/tickets.md, technique-tickets.md, technique-specs.md, methodology.md"
 ---
 
-0. Preflight (read only), once per skill and workspace in a session while project.yaml and the checkout stay the
-   same. A run started by a launcher that already validated the workspace (the CI prompt) uses those paths
-   instead; a check that cannot run leaves its cases Blocked, never assumed. Otherwise find <qa>, the root of qa-assistant: $QA_ASSISTANT_ROOT, else "root" in ~/.claude/skills/.qa-assistant-source.json, else
-   ../../../qa-assistant from the workspace (../../qa-assistant when the project is directly under the root; in the
-   demo, ../..). `python` in every command below is the interpreter that `python3 <qa>/scripts/qa_python.py` prints. Then:
+0. Preflight (read only), once per skill and workspace in a session; under a launcher that already validated the
+   workspace its paths are used, and a check that cannot run leaves its cases Blocked, never assumed. Find <qa>:
+   $QA_ASSISTANT_ROOT, else "root" in ~/.claude/skills/.qa-assistant-source.json, else ../../../qa-assistant from the
+   workspace (other layouts: procedures/preflight.md). `python` is what `python3 <qa>/scripts/qa_python.py` prints:
    python <qa>/scripts/workspace_select.py preflight --skill analyze-ticket [<project id or name>] [--workspace <path>]
-   Exit 0: show it and go on. Any other exit, and the `Route:`, `Next:` and `Ready:` lines: preflight.md.
-   <qa> or the script missing, or exit 3: stop and show what it says (nothing is installed or changed). Documents named without a folder are in
-   <qa>/docs/ (procedures/ inside), and the rules of <qa>/docs/procedures/rules.md apply to every step below.
+   Exit 0: go on. Other exits, `Route:`, `Next:`, `Ready:`: <qa>/docs/procedures/preflight.md. <qa> or the script
+   missing, or exit 3: stop and show it. Documents are in <qa>/docs/; the rules of
+   <qa>/docs/procedures/rules.md apply to every step below.
 1. Follow <qa>/docs/procedures/tickets.md (collect or ingest, the exit codes, the check record, the analysis and its
    verification prompt) and technique-tickets.md for the engine. Run the commands from <qa>.
 2. Access: `access: api` reads with the token named in .env; `access: browser`, or an MCP server the workspace's

@@ -12,6 +12,15 @@ explains a behaviour it does not describe.
 ## Step 3: the search
 Say how many bugs were found and how many were read.
 
+## Step 5: the fresh-context review (rules.md section 19)
+
+Before the batch review is presented, a reviewer started without the conversation receives, per item: the evidence
+(paths and observed text), the requirement it breaks, the candidate bugs found by the search (with their state and
+steps) and the proposal's decision. It answers whether the decision (new bug, duplicate of a candidate, comment on the
+other platform's bug, not a bug, one bug for several platforms) follows from those inputs alone, quoting what decides
+it. An intermittent failure needs its reproduction count (n of m attempts) in the item; without it the reviewer
+answers "not decidable". A disagreement is written beside the item in `runs/<batch>_bugs_review.md`; the user decides.
+
 ## Step 5: priority and severity
 Run `python <qa>/scripts/run_log.py <workspace> defect-rule`. When the project's schema REQUIRES a priority (Excel with
 excel.defects.priorities), each bug in the review shows the accepted values and a line "priority: waiting for your

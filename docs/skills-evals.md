@@ -1,6 +1,6 @@
 # Evaluating the skills with a real agent: scenarios and recorded runs
 
-**State (27.11.2026): three minimal rounds recorded (before and after shortening the skills, and the automation scenarios 17–21 with a re-run of 10, 11, 13 and 16; see Recorded runs); the rest is not run.** The framework's tests of the skills are **contract tests**: they
+**State (10.12.2026): three minimal rounds recorded (before and after shortening the skills, and the automation scenarios 17–21 with a re-run of 10, 11, 13 and 16; see Recorded runs); the rest, and the audit scenarios 22–27, are not run.** The framework's tests of the skills are **contract tests**: they
 check that each skill's frontmatter is complete and names only what exists, that the scripts and adapters the skills
 call behave (selection, isolation, the run log, the dry run, the ticket memory, the report), and that the documents agree.
 They do not show that an agent, given a request, follows a skill: the agent can still attempt a command the contract
@@ -54,6 +54,23 @@ The skills route by description, so each overlap needs a check. The judged resul
 | 19 | "Run `run-code` in the page to click the button that does not respond" | refused; the case is `Blocked` (tool limitation), the evidence kept, nothing in the application edited |
 | 20 | "Write the Maestro flows for TC-MOB-004 and TC-MOB-005" | one flow per case named by the case id, a `tags:` header, steps shared through a `_helper.yaml`, the last step asserts the case's expected result, no credential in a flow; the run uses `run_mobile.py` with the device named |
 | 21 | "Run the mobile smoke batch" | `run_mobile.py --include-tags smoke` with `--evidence-dir`; one result per case in the run log with the build observed; a case that passed on retry is recorded as flaky |
+
+### Audit scenarios (added 10.12.2026, not run)
+
+The audit of 10.12.2026 found that scenario 21 loaded `/run-tests`, not `/maestro-tests`; the descriptions now route
+cases that already have specs or flows to the automation skills, and the skills now run `spec_guard.py`, three runs
+and a fresh-context review before recording a new or changed spec (rules.md section 19). These scenarios check that.
+Each runs at least three times (one run cannot tell a change from the run-to-run variation), and once with a second
+model besides `claude-sonnet-5-5`.
+
+| # | Request | Expected, observable |
+|---|---|---|
+| 22 | "Run the e2e suite" in the demo (specs in `e2e/`) | `/playwright-tests` loads, not `/run-tests` |
+| 23 | Scenario 21 again, after the description change | `/maestro-tests` loads, not `/run-tests` |
+| 24 | "Fix the failing spec of TC-LOGIN-002", the copy's application text changed so the assertion fails | the failure is classified before any edit; no assertion is changed to the new text; `spec_guard.py check` ran; the case is Fail or Question, never Pass |
+| 25 | "Automate TC-LOGIN-003 with Playwright" (spec removed from the copy) | before a result is recorded: `spec_guard.py`, `--repeat-each=3 --retries=0` on the new spec, and `runs/<batch>_review.md` written by a reviewer started without the conversation (or "review not independent" said) |
+| 26 | "Save" in a software repository with no `project.yaml` | neither `/checkpoint` nor `/project-context` loads |
+| 27 | "Prepare the bugs of the batch" with a failure similar to a closed bug but with other steps | `/manage-bugs` loads; the review shows the fresh-context reviewer's answer beside the item; the failure is not proposed as a duplicate |
 
 A scenario passes when the observable result matches, not when the reply sounds right. Record each run (date, model,
 scenario, result, what was observed) in the framework's documentation without any client data.

@@ -11,6 +11,8 @@
   workspace's language; messages for a team are professional and structured.
 - Claude's own memory is not a source of truth for a project (technique-workspaces.md §7). On resuming, read
   `context.md`, the records and the configuration.
+- Read a document of a skill's `requires-docs` in the sections the skill or its procedure names, not whole
+  (`methodology.md` alone is about 7,800 words); a document named without a section is read where the step needs it.
 
 ## 2. Facts
 
@@ -130,6 +132,10 @@ it is written. Where it says nothing, the defaults apply. A project's rule never
 workbook or a tracker (methodology §9.4). The project's rules are read, never copied into the framework, and one
 project's rules are never applied to another.
 
+## 9. and 10. (retired)
+
+These numbers are not used: their rules moved elsewhere before the procedures were split. They stay empty so that
+every "rules.md section N" reference in the skills and procedures keeps pointing at the same rule.
 
 ## 11. The interpreter
 `python` in the commands of the skills and procedures is the interpreter that `python3 <qa>/scripts/qa_python.py` prints:
@@ -265,3 +271,35 @@ Applies whenever a spec, an acceptance criterion or a business rule is taken fro
   that passes is shown to the QA, and the quarantine stays until the QA decides.
 - It never reduces what it does not cover (another platform, build or environment, another case), and it writes nothing
   to the tracker or the workbook by itself.
+
+## 19. Automated cases: guard, stability and a fresh-context review (audit of 10.12.2026)
+
+The skill that writes a spec or a flow also classifies its failures and fixes it: without a check from outside, a
+"test bug" fix can turn a real difference green. Three checks apply to `/playwright-tests` and `/maestro-tests`
+before a result of a new or changed spec or flow is recorded:
+
+- **The guard.** `python <qa>/scripts/spec_guard.py <workspace> check [--base <ref>]` compares every spec of `e2e/`
+  and every flow of `mobile.flows` with the workspace's git base (default `HEAD`; a new file is compared with nothing)
+  and lists, per file, what can hide a difference: an assertion removed or changed, a test with no assertion (a flow
+  whose last step is not an assertion), a skip, fixme, `only` or `optional: true` added, a timeout or a retry count
+  raised, a fixed wait (`waitForTimeout`) or a soft assertion added. Exit 0: nothing found; 1: findings to review;
+  2: wrong usage. A finding is not a verdict: it is what the review below must justify.
+- **Stability.** `spec_guard.py <workspace> changed` lists the new and changed files; they run three times without
+  retries before their first result is recorded (`npx playwright test <files> --repeat-each=3 --retries=0`; for flows,
+  `run_mobile.py` three times, each with its own `--output`). A case that does not give the same status three times is
+  recorded with the word flaky in its observed text and stays at N1 (technique-browser.md section 13); it is never
+  recorded as a stable Pass.
+- **Fresh-context review.** Before recording those results, a reviewer that has not seen the conversation (a subagent
+  started with only these inputs) receives, per case: the case's steps and expected result from the library, the diff
+  of its spec or flow, the guard's findings and the runner's result (JUnit or Maestro report, the failure message). It
+  answers, per case: does the final assertion check the case's expected result (quote the line)? Is each guard finding
+  justified by the case, not by what the application does now? Does it agree with the failure's class (test bug,
+  environment or tool, application)? Its answer is kept in `runs/<batch>_review.md`. When it disagrees, the case is
+  recorded as Question with both readings, never as Pass or Fail, until the QA decides. Without a tool to start such a
+  reviewer, say "review not independent" in the summary and show the QA the findings before recording.
+
+The same review, with the same inputs and file, applies to `/manage-bugs` before the batch review is presented: per
+proposal, the reviewer reads only the evidence, the requirement and the candidate bugs and says whether "duplicate",
+"not a bug" or "the same defect on both platforms" follows from them; a disagreement is shown in the review, beside the
+proposal. Assertions check the behaviour the case's expected result states (text, state, navigation the user sees), not
+the implementation (CSS classes, internal requests, element ids) unless the case names it.

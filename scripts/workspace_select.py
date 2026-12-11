@@ -615,9 +615,11 @@ def _mobile_only(proj: dict) -> bool:
 # the tools of each module's route, by the names validate_project.environment() gives them (up to the first space)
 ROUTE_TOOLS = {"functional-web": ("node", "mcp"), "exploratory": ("node", "mcp"), "api": (),
                "accessibility": ("qa-audit", "browser", "mcp"),
-               "mobile": ("maestro", "adb", "emulator", "android-driver", "xcrun", "ios-wda", "build", "mobile")}
+               "mobile": ("maestro", "adb", "emulator", "android-driver", "xcrun", "ios-simulator", "ios-wda", "build",
+                          "mobile")}
 # which tool lines block which platform of the mobile route (the rest block every platform)
-PLATFORM_TOOLS = {"android": ("maestro", "adb", "emulator", "android-driver", "mobile"), "ios": ("xcrun", "ios-wda")}
+PLATFORM_TOOLS = {"android": ("maestro", "adb", "emulator", "android-driver", "mobile"),
+                  "ios": ("xcrun", "ios-simulator", "ios-wda")}
 # the framework's Python modules a route imports (its scripts import them when the route is taken)
 ROUTE_MODULES = {"accessibility": ("qa_audit",)}
 

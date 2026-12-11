@@ -5,6 +5,21 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions of th
 
 ## Unreleased
 
+### Added / Changed (plan 21, audit of the skills, 2026-12-10)
+- The preflight's iOS verdict follows the simulator-only decision: it needs `xcrun` and the new `ios-simulator` line
+  (Maestro with its Java); WebDriverAgent is probed only when `mobile.ios.wda_url` is set.
+- `scripts/spec_guard.py`: lists what a change to a spec or a flow can hide (assertion removed, test without one, skip,
+  `only`, `optional: true`, raised timeout or retries, fixed wait, soft assertion) and the new or changed files.
+- `procedures/rules.md` §19: new or changed specs and flows run three times without retries and pass a fresh-context
+  review before their first result; a disagreement records a Question. `/manage-bugs` gets the same review of its
+  duplicate, not-a-bug and grouping decisions, with the reproduction count of an intermittent failure.
+- The nine skills share one step 0 (`skills-spec.md` §4) and declare every script they run; both are tested.
+- Descriptions: `/run-tests` routes cases with specs or flows to `/playwright-tests` or `/maestro-tests`; exclusions for
+  `/plan-tests`, `/manage-bugs`, `/qa-report` and `/checkpoint`; `/checkpoint` and `/project-context` only in a QA workspace.
+- `/plan-tests`: a checklist of risks beyond the happy path (`plan-tests-detail.md` §5).
+- Demo: the Playwright base URL comes from `DEMO_BASE_URL` or `project.yaml`; the flows have `tags:`.
+- `skills-evals.md`: scenarios 22–27 (not run).
+
 ### Added / Changed (plan 17.6, 17.9, demo-e2e, 2026-11-27)
 - `docs/technique-mobile.md` §1.6: the constraints of the agent's shell and the procedure to compare a device tool inside
   and outside the sandbox (plan 17.9).

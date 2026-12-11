@@ -106,7 +106,7 @@ Read each script's docstring and `--help` before using it (flags, exit codes). `
 - **Execution**: `pw_cli.py` (Playwright CLI door; `check`/`run`), `api_request.py`, `audit_a11y.py`, `device.py` (Android; iOS runs only on a simulator since 27.11.2026, `technique-mobile.md` §1.5; the WebDriverAgent code in `device_ios.py` and
   `ios_diagnose.py` is kept but is no longer a supported target), `run_mobile.py`, `setup_emulator.py`, `apk_manifest.py`, `build_driver.py`, `workspace_build.py`,
   `workspace_ci.py`, `remote_login.py`, `build_candidates.py` (with `slack_build_messages.py`, offline)
-- **Guards**: `guard_destructive.py`, `ado_write_guard.py` (started by `ado_guard_launch.py <workspace>`), `check_denylist.py`; `archive_check.py` lists what `_arquivo/` holds without a reason
+- **Guards**: `guard_destructive.py`, `ado_write_guard.py` (started by `ado_guard_launch.py <workspace>`), `check_denylist.py`; `spec_guard.py` (what a spec or flow change can hide, rules.md §19); `archive_check.py` lists what `_arquivo/` holds without a reason
 - **Engine and CI**: `qa-audit ...` (`pip install -e .`; `qa-audit doctor`), `update_axe.py`, `ci_test_summary.py`
 
 ## Tests and checks

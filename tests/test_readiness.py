@@ -34,18 +34,26 @@ class Readiness(unittest.TestCase):
         lines = [line("adb", True), line("xcrun", True), line("ios-wda", True), line("build", False, "no source")]
         self.assertTrue(all(not r["ready"] for r in wsel._readiness("mobile", lines)))
 
+    def test_a_missing_simulator_tool_blocks_ios_only(self):
+        lines = [line("adb", True), line("emulator", True), line("xcrun", True),
+                 line("ios-simulator", False, "install the Maestro CLI"), line("build", True)]
+        got = {r["platform"]: r for r in wsel._readiness("mobile", lines)}
+        self.assertTrue(got["android"]["ready"])
+        self.assertEqual(got["ios"]["blocked"], [("ios-simulator", "install the Maestro CLI")])
+
     def test_without_ios_tools_there_is_no_ios_verdict(self):
         self.assertEqual([r["platform"] for r in wsel._readiness("mobile", [line("adb", True)])], ["android"])
 
 
 class Environment(unittest.TestCase):
-    def lines(self, mobile):
+    def lines(self, mobile, which=None):
         proj = {"modules": ["mobile"], "mobile": mobile}
-        with mock.patch.object(vp, "which", return_value=None), \
+        with mock.patch.object(vp, "which", return_value=which), \
+                mock.patch.object(vp, "java_ready", return_value=(True, "java 17")), \
                 mock.patch.object(vp, "android_tools", return_value={"adb": "/x/adb"}), \
                 mock.patch.object(vp, "driver_on_device", return_value=(True, "on")), \
                 mock.patch.object(vp, "wda_reachable", return_value=(False, "ios-wda", "not answering")):
-            return {t: (ok, d) for ok, t, d in vp.environment("/nowhere", proj) if t in ("maestro", "xcrun", "ios-wda")}
+            return {t: (ok, d) for ok, t, d in vp.environment("/nowhere", proj) if t in ("maestro", "xcrun", "ios-wda", "ios-simulator")}
 
     def test_maestro_is_not_required_with_the_driver(self):
         got = self.lines({"platform": "android", "app_id": "a", "serial": "S1", "input": "driver"})
@@ -66,11 +74,30 @@ class Environment(unittest.TestCase):
         got = self.lines({"platform": "android", "app_id": "a", "serial": "S1", "input": "adb"})
         self.assertFalse(got["maestro"][0])
 
-    def test_an_ios_section_adds_the_iphone_tools(self):
+    def test_an_ios_section_adds_the_simulator_tools_not_webdriveragent(self):
+        # iOS runs only on a simulator (technique-mobile.md §1.5, 27.11.2026): Maestro is what it needs, never WDA
         got = self.lines({"platform": "android", "app_id": "a", "serial": "S1", "input": "driver",
                           "ios": {"app_id": "a"}})
         self.assertIn("xcrun", got)
+        self.assertNotIn("ios-wda", got)
+        self.assertFalse(got["ios-simulator"][0])
+        self.assertIn("Maestro", got["ios-simulator"][1])
+
+    def test_an_ios_project_with_maestro_is_ready_on_the_simulator(self):
+        got = self.lines({"platform": "ios", "app_id": "a"}, which="/x/maestro")
+        self.assertTrue(got["ios-simulator"][0])
+        self.assertNotIn("ios-wda", got)
+
+    def test_an_ios_project_without_maestro_is_blocked_and_says_why(self):
+        got = self.lines({"platform": "ios", "app_id": "a"})
+        self.assertFalse(got["ios-simulator"][0])
+        self.assertTrue(got["maestro"][0])                    # the Android line never blocks iOS
+        self.assertIn("ios-simulator", got["maestro"][1])
+
+    def test_webdriveragent_is_checked_only_when_the_project_keeps_that_path(self):
+        got = self.lines({"platform": "ios", "app_id": "a", "ios": {"wda_url": "http://localhost:8100"}})
         self.assertEqual(got["ios-wda"], (False, "not answering"))
+        self.assertNotIn("ios-simulator", got)
 
 
 class Names(unittest.TestCase):

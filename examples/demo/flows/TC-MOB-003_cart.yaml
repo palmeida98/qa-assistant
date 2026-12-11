@@ -1,5 +1,6 @@
 # TC-MOB-003 · Add to cart (technique-mobile.md; Maestro Web, beta)
 url: https://www.saucedemo.com
+tags: [smoke, web]
 ---
 - launchApp
 - tapOn:

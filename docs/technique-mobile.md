@@ -102,6 +102,11 @@ The permanent files do not repeat a build number. `CLAUDE.md` says where it come
 > promise it works on the next iOS or Xcode. Real runs of the simulator path: a simulator is heavy on a Mac with 8 GB of
 > memory and on iOS 27 the XCTest driver needed `MAESTRO_DRIVER_STARTUP_TIMEOUT=240000` (see
 > `procedures/maestro-tests-detail.md`).
+>
+> **The preflight follows this decision (10.12.2026).** For `mobile.platform: ios` (or a `mobile.ios` section) the
+> iOS verdict needs `xcrun` and the `ios-simulator` line: the Maestro CLI with its Java (whether a simulator is booted
+> is checked by `run_mobile.py` when the run starts). WebDriverAgent (`ios-wda`) is probed only when the project keeps
+> the physical-iPhone path on purpose by setting `mobile.ios.wda_url`; then it replaces the `ios-simulator` line.
 
 A real iPhone cannot be driven through `adb`. `device.py` drives it through **WebDriverAgent** (WDA, the XCUITest server of Appium): a small test runner, signed by the person's Apple team, that serves taps, swipes, text, the accessibility tree and screenshots over HTTP. The same subcommands and the same privacy rule as on Android (§4.1); Maestro is not used on a physical iPhone.
 

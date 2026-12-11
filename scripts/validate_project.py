@@ -702,6 +702,19 @@ def driver_on_device(adb: str, serial: str | None) -> tuple[bool, str]:
     return True, "installed and its service on (device.py check pings it)"
 
 
+def ios_simulator_ready() -> tuple[bool, str, str]:
+    """(ready, "ios-simulator", detail): what an iOS case needs on this machine, Maestro with its Java (the simulator
+    path of technique-mobile.md §1.5). Whether a simulator is booted is checked by run_mobile.py when the run starts."""
+    exe = which("maestro")
+    if not exe:
+        return (False, "ios-simulator", ("install the Maestro CLI (https://maestro.mobile.dev; it needs Java 17+): "
+                                         "iOS cases run on a simulator through Maestro flows"))
+    java, detail = java_ready()
+    if not java:
+        return (False, "ios-simulator", f"{exe}, but {detail}")
+    return (True, "ios-simulator", f"Maestro at {exe}; boot a simulator and pass its UDID to run_mobile.py --serial")
+
+
 def wda_reachable(url: str | None = None) -> tuple[bool, str, str]:
     """(answers, "ios-wda", detail): one GET of WebDriverAgent's /status, 3 seconds at most. Reads only; nothing is
     started or changed on the iPhone (technique-mobile.md §1.5)."""
@@ -855,9 +868,11 @@ def environment(workspace: str, proj: dict, ci: bool = False) -> list[tuple[bool
         elif platform == "android" and input_now == "adb":
             add((False, "maestro", ("install the Maestro CLI (https://maestro.mobile.dev; it needs Java 17+): "
                                     "mobile.input adb runs the flows with it")))
-        else:       # the driver (Android) and WebDriverAgent (iOS) need no Maestro (technique-mobile.md §1.2, §1.5)
+        elif platform == "ios":     # the iOS verdict is the ios-simulator line below (technique-mobile.md §1.5)
+            add((True, "maestro", "not installed; the iOS simulator needs it: see the ios-simulator line"))
+        else:       # the Android driver needs no Maestro (technique-mobile.md §1.2)
             add((True, "maestro", ("not installed; not needed by this target (input "
-                                   f"{input_now or 'wda'}); only the Maestro flows (mobile.flows, emulator) need it")))
+                                   f"{input_now}); only the Maestro flows (mobile.flows, emulator) need it")))
         if platform == "android":
             tools = android_tools()
             sdk = ("install the Android SDK (Android Studio or the command-line tools) and set ANDROID_HOME; then "
@@ -881,7 +896,12 @@ def environment(workspace: str, proj: dict, ci: bool = False) -> list[tuple[bool
         if platform == "ios" or ios_section is not None:
             exe = which("xcrun")
             add((bool(exe), "xcrun", exe or "iOS needs macOS with Xcode (xcode-select --install)"))
-            add(wda_reachable((ios_section or {}).get("wda_url")))
+            # iOS runs on a simulator through Maestro (decision of 27.11.2026, technique-mobile.md §1.5); WebDriverAgent
+            # (a physical iPhone) is checked only for a project that keeps that path by setting mobile.ios.wda_url
+            if (ios_section or {}).get("wda_url"):
+                add(wda_reachable(ios_section["wda_url"]))
+            else:
+                add(ios_simulator_ready())
         if platform in ("android", "ios"):
             build = m.get("build") if isinstance(m.get("build"), dict) else {}
             source = str(build.get("source") or "").strip()

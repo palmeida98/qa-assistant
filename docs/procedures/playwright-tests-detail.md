@@ -39,7 +39,9 @@ writing is spent on the cases that deserve it (technique-browser.md section 13);
 - `examples/demo/e2e/` is the reference: its `playwright.config.ts` reads the workspace's `.env` without printing it,
   retries once only in CI and keeps the trace of failures.
 - Base URL: an environment variable named in `.env.example` (for example `SHOP_BASE_URL`), taken from the test
-  environment of `project.yaml`. A URL that is not a declared test environment, or looks like production, stops the run.
+  environment of `project.yaml`; when it is not set, the config may read that test environment from `project.yaml`
+  itself (the demo does). Never a URL written in the config or a spec. A URL that is not a declared test environment,
+  or looks like production, stops the run.
 - Credentials: variable names only (`process.env.<NAME>`); a missing variable throws a clear error that names the
   variable, never its value. A spec never contains a URL, account or password of a client.
 
@@ -96,6 +98,20 @@ not pass `--build`: the results are recorded without it, and `qa_report.py audit
 block". Such a result has an unknown build: it is never attributed to the current build nor counted in a build's
 coverage (methodology section 7.1). Say so in the summary, and ask the user for the build only when the project's
 rules or the tracker (jira, azure-devops) require one.
+
+## Before the first result of a new or changed spec (rules.md section 19)
+
+```text
+python <qa>/scripts/spec_guard.py <workspace> check            # exit 1: findings the review must justify
+python <qa>/scripts/spec_guard.py <workspace> changed          # the specs that run three times
+cd <workspace>/e2e && npx playwright test <changed specs> --repeat-each=3 --retries=0 --reporter=list,junit
+```
+
+A test that does not give the same status in the three runs is flaky: its result says so and the spec stays at N1. The
+fresh-context reviewer gets, per case, the case's steps and expected result, the spec's diff (`git -C <workspace> diff
+-- e2e/`), the guard's findings and the JUnit result; nothing of the conversation. Its answer goes to
+`runs/<batch>_review.md`; a disagreement makes the case a Question with both readings. The project's `retries` in
+`playwright.config.ts` are for the regular runs; the three runs here are always without retries.
 
 ## From the runner's result to the run log
 

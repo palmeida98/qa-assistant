@@ -2033,10 +2033,29 @@ device can settle.
 | 19.6 iOS | **Decided (user, 27.11.2026): iOS only on a simulator.** A physical iPhone (WebDriverAgent) is no supported target: 17.7 and 17.8 cancelled, the code and its fake-based tests stay unchanged; a case that needs a real iPhone is Blocked (environment) with that reason (`technique-mobile.md` §1.5). 17.9 stays with its documentation part | Done (27.11.2026) |
 | 19.7 Evals | scenarios 17–21 in `skills-evals.md` for `/playwright-tests` and `/maestro-tests` (written, not run) | Done (27.11.2026) |
 
+## Phase 21 — Audit of the skills (10.12.2026)
+
+Goal: close what the audit of the nine skills found against the code, the demo and the recorded evals: the preflight
+still asked for WebDriverAgent after iOS became simulator-only, `requires-scripts` was incomplete, the routing between
+`/run-tests` and the automation skills was ambiguous (eval 21), and nothing outside the author checked a spec or flow
+fix. Specification first (rules.md §19, skills-spec.md §4, technique-mobile.md §1.5), then code and tests.
+
+| Task | Scope | State |
+|---|---|---|
+| 21.1 iOS readiness | the preflight's iOS verdict needs `xcrun` and `ios-simulator` (Maestro with Java); `ios-wda` only with `mobile.ios.wda_url` (`validate_project.py`, `workspace_select.py`, `test_readiness.py`) | Done (10.12.2026) |
+| 21.2 Contract | one canonical step 0 in `skills-spec.md` §4, the same in the nine skills; `requires-scripts` complete; both tested in `test_skills.py` | Done (10.12.2026) |
+| 21.3 Guard and review | `scripts/spec_guard.py check\|changed` (assertions removed, tests without one, skip/only/optional, timeouts, retries, fixed waits, soft assertions); three runs without retries for new or changed specs and flows; a fresh-context review before recording, also for `/manage-bugs`'s batch review (rules.md §19) | Done (10.12.2026) |
+| 21.4 Routing and descriptions | `/run-tests` sends cases with specs or flows to the automation skills; exclusions in the descriptions of `/plan-tests`, `/manage-bugs`, `/qa-report`, `/checkpoint`; `/checkpoint` and `/project-context` bound to a QA workspace; `/project-context` names the nine skills | Done (10.12.2026) |
+| 21.5 Planning | `plan-tests-detail.md` §5: boundary, error, concurrency, interruption, state, roles and locale risks per requirement | Done (10.12.2026) |
+| 21.6 Demo | the Playwright config takes the base URL from `DEMO_BASE_URL` or `project.yaml`; the flows have `tags:`. Shared login steps in a `_helper.yaml` are not made: Maestro Web cannot be run here to validate them (19.1) | Done, helper open |
+| 21.7 Evals | scenarios 22–27 in `skills-evals.md` (routing, guard, review, over-triggering), three runs each and a second model | Written, not run |
+| 21.8 Small fixes | rules.md §9–10 marked retired; `requires-docs` read by section; `allowed-tools` not adopted (skills-spec.md §4) | Done (10.12.2026) |
+
 ## Change log of this plan
 
 | Date | Change |
 |---|---|
+| 2026-12-10 | Phase 21 registered and 21.1–21.6 and 21.8 done from the audit of the skills; 21.7 (evals) written, not run. |
 | 2026-11-27 | 18.7 closed: CLI against MCP measured on the same flow (2.9 k against 16.3 k characters returned plus 22.3 k of schemas once; similar time); Phase 18 done. |
 | 2026-11-27 | 18.7: read-only pilot in a real workspace (one page, no login); the CLI snapshot matched the locators of the project's own spec; MCP comparison still open. |
 | 2026-11-27 | 19.6 decided by the user: iOS only on a simulator; 17.7 and 17.8 (WebDriverAgent) cancelled; the physical-iPhone code stays untouched. |

@@ -21,3 +21,21 @@ On resuming, a decision already in the plan is reused while the same quarantine 
 Write the draft `analysis/<name>.yaml` (operational instructions in `notes:`, a build the coverage depends on in `assumptions:`) and run `python <qa>/scripts/approvals.py <workspace> review-plan --batch <batch> --draft analysis/<name>.yaml --pbi <pbi>`. Present the draft, its review and the hash (on a later version, the difference it shows) and STOP. Only after the QA's explicit message: `approvals.py approve-plan` with the hash shown, the review and the message reference (declared in the chat, never a signature).
 
 On a resume, run `approvals.py check-plan` first: `valid` is reused without asking; `missing` with a draft named finishes an interrupted approval only if the QA's message exists; `legacy`, `stale` and `revoked` go back to the QA with what it shows.
+
+## 5. Risks beyond the happy path (step 4; audit of 10.12.2026)
+
+For each requirement in the matrix, ask whether each of these applies; a "yes" gets a case or is written as an
+uncovered risk with its reason. They are coverage suggestions (step 3), never requirements by themselves.
+
+| Risk | Typical case |
+|---|---|
+| Boundary and invalid input | the limits and one step past them; empty, too long, wrong format, the required field missing |
+| Error answers | the backend refusing (4xx), failing (5xx) or timing out: what the user sees and whether the data stays consistent |
+| Concurrency | a double tap or double submit; the same item changed in two sessions or on two devices; a stale screen acting on data already changed |
+| Interruption | going offline, the app sent to the background, the session expiring, a page reloaded in the middle of the action; then resuming |
+| State transitions | each allowed transition and one that is not allowed (an order already cancelled, a step skipped by a deep link or the back button) |
+| Roles and permissions | the action by a role that must not have it, and the data of another account never shown |
+| Locale and time | another language, time zone or date format, where the requirement shows dates, money or text |
+
+A risk only enters `heuristics.md` after it was seen as a real failure, anonymised (methodology section 17); this
+list is a checklist, not a record of failures.

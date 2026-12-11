@@ -59,7 +59,28 @@ The frontmatter keeps the contract of `technique-workspaces.md` §8 (`intent`, `
 The body starts with step 0 (find `<qa>`, run the preflight), then numbered steps. A skill folder holds only
 `SKILL.md`, of at most 800 words (`wc -w`, frontmatter included; plan 2.2, 23.11.2026): longer steps go to
 `procedures/<skill>-detail.md`. Step 0 is written in each skill, not referred to: it is what finds `<qa>`, so an installed copy can
-resolve every other document. Paths named in a prompt skip the search, never the checks; only a launcher that
+resolve every other document. It is the same text in the nine skills (10.12.2026; `test_skills.py` compares it with the
+block below, `<skill>` being the skill's name), followed at most by one line naming the skill's detail procedure:
+
+```text
+0. Preflight (read only), once per skill and workspace in a session; under a launcher that already validated the
+   workspace its paths are used, and a check that cannot run leaves its cases Blocked, never assumed. Find <qa>:
+   $QA_ASSISTANT_ROOT, else "root" in ~/.claude/skills/.qa-assistant-source.json, else ../../../qa-assistant from the
+   workspace (other layouts: procedures/preflight.md). `python` is what `python3 <qa>/scripts/qa_python.py` prints:
+   python <qa>/scripts/workspace_select.py preflight --skill <skill> [<project id or name>] [--workspace <path>]
+   Exit 0: go on. Other exits, `Route:`, `Next:`, `Ready:`: <qa>/docs/procedures/preflight.md. <qa> or the script
+   missing, or exit 3: stop and show it. Documents are in <qa>/docs/; the rules of
+   <qa>/docs/procedures/rules.md apply to every step below.
+```
+
+`requires-docs` lists a document so that a missing one stops the installation; it does not ask the agent to read it
+whole: the body names the section it needs (`methodology section 5.3`), and procedures/rules.md §1 says to read only
+that. Skills do not use `allowed-tools` (decision of 10.12.2026): in Claude Code it pre-approves tools, it does not
+restrict them, so it cannot make a skill read only; the guards (`guard_destructive.py`, `ado_write_guard.py`) and the
+contract's `writes` do that.
+
+`requires-scripts` names every script of `scripts/` the body runs, step 0's `workspace_select.py` and `qa_python.py`
+included (`test_skills.py` checks it as it checks `requires-docs`). Paths named in a prompt skip the search, never the checks; only a launcher that
 validated the workspace and allows no other command (the workspace's CI) replaces the
 preflight, and the skill's own steps check what it did not (the target, the build observed).
 
@@ -73,6 +94,7 @@ preflight, and the skill's own steps check what it did not (the target, the buil
 | `scripts/qa_report.py` | `/qa-report`, `/checkpoint`: reconciled totals per platform and build, the audit of results, evidence and application; `report` writes a short summary and a technical report | Nothing, the report with `--output`, or `exports/<stem>.summary.md` and `.technical.md` with `report` |
 | `scripts/pbi_state.py` | The progress of one PBI (no skill creates a record since 24.11.2026; `/checkpoint` and `/manage-bugs` update an existing one), the baseline the plan was made on, what was published, the open items, the intermediate checkpoints and the closing (§5.1) | `memory/pbi/<id>.json` |
 | `scripts/quarantine.py` | `/plan-tests`, `/run-tests`, `/manage-bugs`, `/qa-report`, `/checkpoint`: the register of bugs in quarantine (procedures/quarantine.md): proposals, the QA's decisions, the cases a batch's context covers, the check of a plan, the report of exclusions, known failures and retests | `memory/quarantine.json` (`propose`, `decide`) |
+| `scripts/spec_guard.py` | `/playwright-tests`, `/maestro-tests`: what a change to a spec or flow can hide, and the new or changed files that run three times (procedures/rules.md §19) | Nothing |
 | `scripts/sync_skills.py` | Installing the skills in `~/.claude/skills/` with the record of their origin | `~/.claude/skills/` |
 
 Writes go through `common.workspace_path` and, for shared files, `common.workspace_lock` (technique-workspaces.md §7).
