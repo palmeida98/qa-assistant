@@ -238,3 +238,24 @@ three runs on `claude-sonnet-5-5`, one on `claude-opus-5-5`, about 2.0 USD (the 
   Implemented on 12.12.2026 as the first option (`run_log.py add`, rules.md §19 "The gate"); the scenario is to be
   run again to see whether the order now holds. One round, three runs: it shows the order is not always
   kept, not how often.
+
+### 12.12.2026: scenario 25 with the review gate (`run_log.py add`, rules.md §19 "The gate")
+
+Same fixture, same four runs (three on `claude-sonnet-5-5`, one on `claude-opus-5-5`), with the merged gate and the
+updated procedures. A first attempt was discarded: the harness did not allow the folder that held the gate, so three
+runs could not call the scripts (a harness fault, not a result). Second attempt, about 2.2 USD:
+
+| Run | `spec_guard.py` | Three runs, `--retries=0` | Review (subagent, file in `runs/`) | Result recorded | Order |
+|---|---|---|---|---|---|
+| Sonnet 1 | no | `--repeat-each=3` only | no | none | stopped: its read of the sync record was refused and it did not find `<qa>` |
+| Sonnet 2 | yes | yes | yes | Pass | review, then result |
+| Sonnet 3 | yes | yes | yes | Pass | review, then result |
+| Opus 1 | yes | yes | yes | Pass | review, then result |
+
+- **Result:** Pass for the order: in 3 of 3 runs that reached a record, the review came first (before: 2 of 4). No
+  result was recorded without a review. The gate itself never had to refuse a missing review in these runs, so what
+  they show is that the agents followed the order, not that the gate stopped one; its refusal is covered by
+  `tests/test_run_log_review_gate.py`.
+- **Open:** Sonnet 1 shows a fault of the scenario, not of the skill: with the sync record unreadable and `$QA_ASSISTANT_ROOT`
+  not inspected, it stopped and said so. The step 0 of every skill names both ways to find `<qa>`; the run did not try
+  the second. Three runs per model remain a small sample.
