@@ -111,7 +111,9 @@ A test that does not give the same status in the three runs is flaky: its result
 fresh-context reviewer gets, per case, the case's steps and expected result, the spec's diff (`git -C <workspace> diff
 -- e2e/`), the guard's findings and the JUnit result; nothing of the conversation. Its answer goes to
 `runs/<batch>_review.md`; a disagreement makes the case a Question with both readings. The project's `retries` in
-`playwright.config.ts` are for the regular runs; the three runs here are always without retries.
+`playwright.config.ts` are for the regular runs; the three runs here are always without retries. `run_log.py add`
+refuses the result of a case of a new or changed spec until `runs/<batch>_review.md` names it (or `--review-waived
+"<why>"`, then say "review not independent"): write the review first.
 
 ## From the runner's result to the run log
 
