@@ -21,7 +21,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions of th
 - `run_log.py add`: in a `flows` batch, a case of a new or changed spec or flow is refused until `runs/<batch>_review.md`
   names it (rules.md §19, "The gate"); `--review-waived "<why>"` records it marked. Eval 25 had shown 2 of 4 runs
   recording Pass before the review.
-- `skills-evals.md`: scenarios 22–27, run on 11.12.2026 (24 runs; recorded without client data).
+- `/playwright-tests` description: "make the e2e suite green" and "any spec edit in e2e/ comes here" (eval 28: the skill
+  loaded in 1 of 4 runs and one run rewrote an assertion with no guard).
+- The preflight's "cannot run this" stop (a missing module) names the interpreter `qa_python.py` finds (eval 27: a run
+  used the system `python3` without PyYAML).
+- `skills-evals.md`: scenarios 22–28, run on 11.12.2026 and 12.12.2026 (24 runs; recorded without client data).
 
 ### Added / Changed (plan 17.6, 17.9, demo-e2e, 2026-11-27)
 - `docs/technique-mobile.md` §1.6: the constraints of the agent's shell and the procedure to compare a device tool inside

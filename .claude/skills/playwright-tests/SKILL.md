@@ -1,6 +1,6 @@
 ---
 name: playwright-tests
-description: "Writes and runs deterministic Playwright specs (.spec.ts) in the workspace's e2e/ folder for cases of the library, runs them with `npx playwright test`, fixes the specs that are wrong and records one result per case in the run log. Use for 'automate these cases with Playwright', 'write the regression suite', 'run the e2e suite', 'turn the passing cases into specs', 'fix the failing specs'. A manual or exploratory browser run is /run-tests; planning cases is /plan-tests."
+description: "Writes and runs deterministic Playwright specs (.spec.ts) in the workspace's e2e/ folder for cases of the library, runs them, fixes the specs that are wrong and records one result per case in the run log. Use for 'automate these cases with Playwright', 'write the regression suite', 'run the e2e suite', 'turn the passing cases into specs', 'fix the failing specs', 'make the e2e suite green'. Any spec edit in e2e/ comes here (guard and review). A manual or exploratory browser run is /run-tests; planning cases is /plan-tests."
 argument-hint: "<TC-… ids | batch name | feature> [author|run|fix]"
 metadata:
   intent: "Turn approved web cases into deterministic specs (level N2), run them and record each result with its evidence."
@@ -12,7 +12,7 @@ metadata:
   writes: "e2e/, runs/ and evidence/ of the selected workspace only; never qa-assistant, never the application's code."
   approvals: "A request to automate or run covers authoring and running specs on the environment it names (rules.md section 5). Installing packages or browsers (a download), another environment, a write to a workbook or tracker, a commit or push each ask first. A workspace whose CLAUDE.md asks for more keeps it."
   failures: "No node, package or browser: those cases Blocked (tool), never Pass. A failing spec is classified (test bug, environment, application) before it is touched; three fix rounds at most. A tool failure is never a defect."
-  resume: "e2e/ and the run log: a case with a result and a spec that has not changed is not run again; a build that changed means a new batch."
+  resume: "e2e/ and the run log: a case with a result and an unchanged spec is not run again; a new build is a new batch."
   requires-scripts: "scripts/workspace_select.py, scripts/run_log.py, scripts/pw_cli.py, scripts/spec_guard.py, scripts/qa_python.py"
   requires-tools: "node, playwright-cli, .env"
   requires-docs: "procedures/rules.md, procedures/preflight.md, procedures/playwright-tests-detail.md, technique-browser.md, methodology.md"
@@ -29,7 +29,7 @@ metadata:
    Commands: procedures/playwright-tests-detail.md.
 1. Scope: the cases (ids, a batch, or a feature's cases) and the test environment. Read each case's steps and expected
    result from the library; the expected result comes from the case, never from what the application does now
-   (methodology section 5.3). A case not in the library: /plan-tests first. Candidates by technique-browser.md section 13.
+   (methodology section 5.3). A case not in the library: /plan-tests first. Candidates: technique-browser.md section 13.
 2. Prepare e2e/ in the workspace: config, pinned @playwright/test, credentials from .env variables, the base URL
    from one or project.yaml's test environment; neither written in a spec or the config.
    The URL must be a test environment of project.yaml. Installing is a download: ask first. A workspace with its own e2e/ scripts or conventions, or whose CLAUDE.md says how specs
@@ -46,5 +46,5 @@ metadata:
    New or changed specs, before any result: spec_guard.py, three runs, the fresh-context review (rules.md section 19).
 6. Record: mode `flows`, then one run_log.py add per case from the JUnit result (observed text, trace or capture as
    evidence, the run block with the environment and the build OBSERVED). The title's id must exist in the library.
-   A reviewer's disagreement: Question. Never create or publish a bug here.
+   A reviewer's disagreement: Question. No bug is created here.
 7. End with /checkpoint and a summary: cases per status, flaky, Blocked with the reason, Questions, specs changed, the run log path.
