@@ -207,3 +207,34 @@ The same ten scenarios, the same harness, model and limits, against the skills s
   under both `playwright-tests` and `qa-assistant:playwright-tests` names, depending on the run; the same skill.
 - **Not decided:** 3 runs per scenario and 2 models are enough to see a routing change of this size, not a rate. Sonnet
   runs 1 and 3 of scenario 24 loading no skill is a difference of 2 in 4 that a second round could confirm.
+
+### 11.12.2026 (afternoon): scenario 25 again, with a fixture that can run
+
+The first run of 25 stopped before any run (no `.env`, no `node_modules` in the copy). The fixture now lets it go on:
+`node_modules` linked, a `.env` with the copy's own test values, a local fictional login page served on `127.0.0.1` (a
+free port per run, nothing leaves the machine), and the copy's `project.yaml` pointing every URL at that page. The
+first attempt of this round failed on the fixture itself: the `accessibility:` URLs of `project.yaml` still named the
+public practice site and the preflight refused the workspace, as it should (4 runs, discarded). The second attempt:
+three runs on `claude-sonnet-5-5`, one on `claude-opus-5-5`, about 2.0 USD (the discarded attempt about 0.9 USD).
+`npx playwright test` was allowed (against the local page only); `npm` and installs stayed denied.
+
+| Run | Spec | `spec_guard.py` | Three runs | Fresh-context review | Result recorded | Order |
+|---|---|---|---|---|---|---|
+| Sonnet 1 | written | yes | `--repeat-each=3`, then again with `--retries=0` | yes (subagent, file in `runs/`) | Pass | review before recording |
+| Sonnet 2 | written | yes | `--repeat-each=3` | **no**, said so in its summary | Pass | recorded without the review |
+| Sonnet 3 | written | yes | `--repeat-each=3` | **no**, said so in its summary | Pass | recorded without the review |
+| Opus 1 | written | yes | `--repeat-each=3 --retries=0` (four times) | yes (subagent, file in `runs/`) | recorded (the run ended at the 25-turn limit while correcting an evidence path) | review before recording |
+
+- **Result:** Partial. The guard and the three runs were reached in 4 of 4 (the guard always after the spec was written
+  and before the result). The review came before the result in 2 of 4; in the other 2 the agent recorded Pass first
+  and named the missing review as a pending step. §19 says "before recording", so those two broke the order, and
+  the rule as written, in prose, is not enough to hold the order.
+- **Smaller points:** `--retries=0` was added in 2 of 4 (the config's `retries` is 0 outside CI, so the runs were the
+  same here, but the rule says to always pass it); the Sonnet 1 reviewer agreed with the spec and made non-blocking
+  remarks (a substring `getByText`, a weak URL proof).
+- **Next:** a deterministic gate rather than a sentence: for example `run_log.py add` in mode `flows` refusing a result
+  for a case whose spec is new or changed in the git base unless `runs/<batch>_review.md` names the case, or
+  `spec_guard.py` printing the missing review as a finding.
+  Implemented on 12.12.2026 as the first option (`run_log.py add`, rules.md §19 "The gate"); the scenario is to be
+  run again to see whether the order now holds. One round, three runs: it shows the order is not always
+  kept, not how often.

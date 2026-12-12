@@ -94,7 +94,7 @@ preflight, and the skill's own steps check what it did not (the target, the buil
 | `scripts/qa_report.py` | `/qa-report`, `/checkpoint`: reconciled totals per platform and build, the audit of results, evidence and application; `report` writes a short summary and a technical report | Nothing, the report with `--output`, or `exports/<stem>.summary.md` and `.technical.md` with `report` |
 | `scripts/pbi_state.py` | The progress of one PBI (no skill creates a record since 24.11.2026; `/checkpoint` and `/manage-bugs` update an existing one), the baseline the plan was made on, what was published, the open items, the intermediate checkpoints and the closing (§5.1) | `memory/pbi/<id>.json` |
 | `scripts/quarantine.py` | `/plan-tests`, `/run-tests`, `/manage-bugs`, `/qa-report`, `/checkpoint`: the register of bugs in quarantine (procedures/quarantine.md): proposals, the QA's decisions, the cases a batch's context covers, the check of a plan, the report of exclusions, known failures and retests | `memory/quarantine.json` (`propose`, `decide`) |
-| `scripts/spec_guard.py` | `/playwright-tests`, `/maestro-tests`: what a change to a spec or flow can hide, and the new or changed files that run three times (procedures/rules.md §19) | Nothing |
+| `scripts/spec_guard.py` | `/playwright-tests`, `/maestro-tests`: what a change to a spec or flow can hide, and the new or changed files that run three times (procedures/rules.md §19); its `changed` list also feeds the review gate of `run_log.py add` | Nothing |
 | `scripts/sync_skills.py` | Installing the skills in `~/.claude/skills/` with the record of their origin | `~/.claude/skills/` |
 
 Writes go through `common.workspace_path` and, for shared files, `common.workspace_lock` (technique-workspaces.md §7).

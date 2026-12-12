@@ -440,12 +440,46 @@ def write_log(path: str, doc: dict) -> None:
     atomic_write(path, json.dumps(doc, ensure_ascii=False, indent=1) + "\n")
 
 
+def review_gate(workspace: str, name: str, doc: dict, case: str, status: str, mode: str | None) -> str | None:
+    """The refusal text when `case` has a new or changed spec or flow (spec_guard.changed against the git base) and no
+    `runs/<name>_review.md` names it (procedures/rules.md section 19: the review comes before the result); else None.
+    Only a result of a `flows` batch is gated, and a Question is always allowed (it is how a disagreement is recorded)."""
+    kind = mode_kind({"mode": mode}) if mode else mode_kind(doc)
+    if kind != "flows" or status == "Question":
+        return None
+    import spec_guard
+    pattern = re.compile(r"(?<![\w-])" + re.escape(case.strip()) + r"(?![\w-])")
+    touched = []
+    for rel in spec_guard.changed(workspace, "HEAD"):
+        try:
+            text = spec_guard._read(os.path.join(workspace, rel))
+        except OSError:
+            continue
+        if pattern.search(text):
+            touched.append(rel)
+    if not touched:
+        return None
+    short = name.removeprefix("batch_")       # runs/<batch>_review.md, as typed
+    review = os.path.join(workspace, "runs", f"{short}_review.md")
+    try:
+        with open(review, encoding="utf-8") as f:
+            if pattern.search(f.read()):
+                return None
+    except OSError:
+        pass
+    return (f"{case.strip()} has a new or changed spec or flow ({', '.join(touched)}) and runs/{short}_review.md does "
+            "not name it: the fresh-context review (procedures/rules.md section 19) comes before the result. Record "
+            "the review there, or record the case as Question; with no tool to start a reviewer, add "
+            "--review-waived \"<why>\" (the result is marked and the summary says the review was not independent)")
+
+
 def add(workspace: str, batch: str, case: str, status: str, actual: str, bug: str | None = None,
         new_defect: dict | None = None, evidence: list[str] | None = None, environment: str | None = None,
         build: str | None = None, now: datetime | None = None, replace: bool = False,
         mode: str | None = None, executed_at: str | None = None,
         executed_source: str | None = None, ended_at: str | None = None,
-        proof: dict | None = None, proposed: bool = False) -> tuple[str, dict | None]:
+        proof: dict | None = None, proposed: bool = False,
+        review_waived: str | None = None) -> tuple[str, dict | None]:
     """Appends the result of `case`, or replaces it with `replace`; (path, the result replaced or None). Refused /
     UsageError as in the header. `mode`: as `set_mode`, checked before the result is written. `ended_at`: the end of
     the execution's window (`ts` is its start)."""
@@ -490,6 +524,9 @@ def add(workspace: str, batch: str, case: str, status: str, actual: str, bug: st
     gate = plan_gate(workspace, name, read_log(path))
     if gate:
         raise Refused(f"{gate}: nothing was written")
+    gate = None if (review_waived or "").strip() else review_gate(workspace, name, read_log(path), case, status, mode)
+    if gate:
+        raise Refused(f"{gate}: nothing was written")
     import approvals  # procedures/approvals.md: policy.approvals.plan and .run, both checked before every result
     gate = approvals.gate_for_plan(workspace, proj, name, read_log(path), environment, build)
     if gate:
@@ -510,7 +547,7 @@ def add(workspace: str, batch: str, case: str, status: str, actual: str, bug: st
             return _add(path, doc_for=path, case=case, status=status, actual=actual, bug=bug, new_defect=new_defect,
                         evidence=evidence, environment=environment, build=build, now=now, replace=replace, mode=mode,
                         executed_at=executed_at, executed_source=executed_source, ended_at=ended_at, proof=proof,
-                        case_pending_add=pending)
+                        case_pending_add=pending, review_waived=(review_waived or "").strip() or None)
     except WorkspaceBusy as e:
         raise Refused(str(e)) from None
 
@@ -575,7 +612,8 @@ def proof_gaps(item: dict) -> list[str]:
 def _add(path: str, *, doc_for: str, case: str, status: str, actual: str, bug, new_defect, evidence, environment, build,
          now, replace: bool = False, mode: str | None = None, executed_at: str | None = None,
          executed_source: str | None = None, ended_at: str | None = None,
-         proof: dict | None = None, case_pending_add: str | None = None) -> tuple[str, dict | None]:
+         proof: dict | None = None, case_pending_add: str | None = None,
+         review_waived: str | None = None) -> tuple[str, dict | None]:
     doc = read_log(doc_for)
     _same_context(doc, environment, build)
     if mode is not None:
@@ -595,6 +633,8 @@ def _add(path: str, *, doc_for: str, case: str, status: str, actual: str, bug, n
         item["ended_at"] = ended_at
     if proof:
         item["proof"] = proof
+    if review_waived:
+        item["review_waived"] = review_waived           # section 19: no independent reviewer; the reason is kept
     if case_pending_add:
         item["case_pending_add"] = case_pending_add      # the case is only PROPOSED (cases/<file>): not yet in the workbook
     if bug:
@@ -1407,6 +1447,9 @@ def main(argv=None) -> int:
                         "observations (the audit flags a Pass without both)")
     p.add_argument("--observed-absence", action="append", metavar="TEXT",
                    help="an ABSENCE seen directly (e.g. `chat: no card on screen`); kept apart from a comparison")
+    p.add_argument("--review-waived", metavar="WHY",
+                   help="a new or changed spec or flow is recorded without the fresh-context review (rules.md section "
+                        "19: no tool to start a reviewer); the reason is kept on the result")
     p.add_argument("--proposed", action="store_true",
                    help="the case is only PROPOSED in cases/*.json (not yet in the workbook): record its result, marked "
                         "case_pending_add; the apply refuses it until the case is added")
@@ -1546,7 +1589,8 @@ def main(argv=None) -> int:
                              proof={"observed": a.observed, "claimed": a.claimed, "inferred": a.inferred,
                                     "requires_observed": a.requires_observed,
                                     "requires_comparison": a.requires_comparison,
-                                    "absent_observed": a.observed_absence}, proposed=a.proposed)
+                                    "absent_observed": a.observed_absence}, proposed=a.proposed,
+                             review_waived=a.review_waived)
     except Refused as e:
         print(f"REFUSED: {e}", file=sys.stderr)
         return 1
