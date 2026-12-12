@@ -498,6 +498,18 @@ class SkillAndCode(Base):
         self.assertEqual(tree(shop), before_ws)
         self.assertTrue(before)
 
+    def test_a_missing_module_names_the_interpreter_to_use(self):
+        import contextlib
+        import io
+        from unittest import mock
+        err = io.StringIO()
+        with mock.patch.object(ws, "_run", side_effect=ImportError("No module named 'yaml'")), \
+                contextlib.redirect_stderr(err):
+            code = ws.main(["where"])
+        self.assertEqual(code, ws.MISMATCH)
+        self.assertIn("No module named 'yaml'", err.getvalue())
+        self.assertIn("Run it again with this interpreter:", err.getvalue())
+
     def test_it_names_the_checkout_the_skills_came_from(self):
         make_project(self.root, "demo/shop")
         os.makedirs(self.target)

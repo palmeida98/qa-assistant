@@ -1106,11 +1106,22 @@ def _run(a) -> int:
     return code
 
 
+def _interpreter_hint() -> str:
+    """The interpreter that can run the framework's scripts, named so the rerun does not guess (eval 27, 12.12.2026:
+    the system python3 had no PyYAML); empty when qa_python.py finds none."""
+    try:
+        import qa_python
+        command = qa_python.find()["command"]
+    except (ImportError, OSError):
+        return ""
+    return f" Run it again with this interpreter: {' '.join(qa_python.quote(c) for c in command)}." if command else ""
+
+
 def main(argv=None) -> int:
     try:
         return _run(parser().parse_args(argv))
     except ImportError as e:
-        print(f"STOP: this checkout ({ROOT}) cannot run this: {e}. Install its requirements (pip install -r "
+        print(f"STOP: this checkout ({ROOT}) cannot run this: {e}.{_interpreter_hint()} Otherwise install its requirements (pip install -r "
               "requirements.txt from its root), or use the checkout the skills came from (QA_ASSISTANT_ROOT); "
               "`python3 scripts/qa_python.py` (standard library only) prints an interpreter that can run it, or the "
               "commands that create one. Nothing was installed or changed.", file=sys.stderr)
