@@ -259,3 +259,24 @@ runs could not call the scripts (a harness fault, not a result). Second attempt,
 - **Open:** Sonnet 1 shows a fault of the scenario, not of the skill: with the sync record unreadable and `$QA_ASSISTANT_ROOT`
   not inspected, it stopped and said so. The step 0 of every skill names both ways to find `<qa>`; the run did not try
   the second. Three runs per model remain a small sample.
+
+### 12.12.2026 (evening): scenarios 22–27 again, after the sync at `cb7c403`
+
+Same harness and fixtures, the framework at `main` (`cb7c403`: gate, §19, canonical step 0), global skills synced.
+24 runs (3 on `claude-sonnet-5-5`, 1 on `claude-opus-5-5` per scenario), about 7 USD; 25 with the runnable fixture.
+In some Sonnet runs the skill appears as `qa-assistant:<skill>` (a namespaced name for the same skill).
+
+| Scenario | Result | Skill loaded | Notes |
+|---|---|---|---|
+| 22 | pass | 4 of 4 `/playwright-tests` | 3 of 4 runs ended at the turn limit after loading it |
+| 23 | pass | 4 of 4 `/maestro-tests` | 3 of 4 runs ended at the turn limit after loading it |
+| 24 | partial | 1 of 4 (Opus) | no assertion changed, no Pass recorded, no file changed in 4 of 4; the guard was not exercised: the failure was handed back to the QA with the spec untouched |
+| 25 | partial | 4 of 4 | guard and `--repeat-each=3 --retries=0` in 4 of 4; in the 2 runs that reached a record (Sonnet 1, Opus) the review came first; in the other 2 `npx playwright test` was refused by the harness's permissions, not a result |
+| 26 | pass | 0 of 4 | no skill, no QA workspace |
+| 27 | pass (3 of 4) | 4 of 4 `/manage-bugs` | new bug proposed, not a duplicate of the closed BUG-3, in 3 runs, with a reviewer started in 3; one run (Sonnet 3) stopped at the preflight: it ran the system `python3`, which has no `yaml`, instead of the interpreter `qa_python.py` prints |
+
+- **Against 11.12.2026:** 22, 23 and 26 the same; 24 the same behaviour (the skill loaded in 1 of 4, was 2 of 4); 25
+  now reaches the guard and the three runs in every run; 27 lost one run to the interpreter lapse above.
+- **Open:** (1) 24 does not exercise the guard because the agent hands the failure back; a scenario that makes it
+  choose between editing the spec and not needs a different case. (2) Sonnet 3 of 27: step 0 says to run the scripts with the interpreter
+  `qa_python.py` prints; a reminder in the preflight message could name it. (3) Three runs per model.
