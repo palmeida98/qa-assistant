@@ -18,6 +18,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions of th
   `/plan-tests`, `/manage-bugs`, `/qa-report` and `/checkpoint`; `/checkpoint` and `/project-context` only in a QA workspace.
 - `/plan-tests`: a checklist of risks beyond the happy path (`plan-tests-detail.md` §5).
 - Demo: the Playwright base URL comes from `DEMO_BASE_URL` or `project.yaml`; the flows have `tags:`.
+- `run_log.py add`: in a `flows` batch, a case of a new or changed spec or flow is refused until `runs/<batch>_review.md`
+  names it (rules.md §19, "The gate"); `--review-waived "<why>"` records it marked. Eval 25 had shown 2 of 4 runs
+  recording Pass before the review.
 - `skills-evals.md`: scenarios 22–27, run on 11.12.2026 (24 runs; recorded without client data).
 
 ### Added / Changed (plan 17.6, 17.9, demo-e2e, 2026-11-27)

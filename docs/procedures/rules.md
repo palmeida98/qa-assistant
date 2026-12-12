@@ -297,6 +297,11 @@ before a result of a new or changed spec or flow is recorded:
   environment or tool, application)? Its answer is kept in `runs/<batch>_review.md`. When it disagrees, the case is
   recorded as Question with both readings, never as Pass or Fail, until the QA decides. Without a tool to start such a
   reviewer, say "review not independent" in the summary and show the QA the findings before recording.
+- **The gate.** The order is enforced, not only written: in a `flows` batch, `run_log.py add` refuses a Pass, Fail or
+  other result for a case that appears in a new or changed spec or flow (`spec_guard.py changed`, against `HEAD`)
+  unless `runs/<batch>_review.md` names the case. A Question is always accepted. Without a reviewer, `--review-waived
+  "<why>"` records the result with the reason on it; the summary then says "review not independent". (Eval 25, round 2:
+  2 of 4 runs recorded Pass before the review.)
 
 The same review, with the same inputs and file, applies to `/manage-bugs` before the batch review is presented: per
 proposal, the reviewer reads only the evidence, the requirement and the candidate bugs and says whether "duplicate",

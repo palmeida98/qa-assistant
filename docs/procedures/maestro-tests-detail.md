@@ -165,7 +165,8 @@ python <qa>/scripts/run_mobile.py <workspace> <changed flows> --serial <device> 
 The run is repeated with `_r2` and `_r3`; a flow that does not give the same status three times is flaky. Helpers
 (`_*.yaml`) are checked for weakening but need no final assertion. The fresh-context reviewer gets the case, the
 flow's diff, the guard's findings and the report; its answer goes to `runs/<batch>_review.md`, and a disagreement makes
-the case a Question.
+the case a Question. `run_log.py add` refuses the result of a case of a new or changed flow until `runs/<batch>_review.md` names it
+(or `--review-waived "<why>"`, then say "review not independent").
 
 ## From the report to the run log
 
