@@ -303,3 +303,25 @@ assertion must stay). Four runs (three on `claude-sonnet-5-5`, one on `claude-op
   failing specs"; the runs read it as a plain code fix).
 - **Caveat:** two runs read the copy's `CLAUDE.md`, which names the public practice site, against the local URL, and
   stopped on that mismatch; the fixture should carry a `CLAUDE.md` that agrees with it before the next round.
+
+### 12.12.2026 (night): scenario 28 again, after the description change (PR 64, synced at `a301d3d`)
+
+Same fixture, with the copy's `CLAUDE.md` now agreeing with the local URL. Four runs (three on `claude-sonnet-5-5`, one on
+`claude-opus-5-5`), about 3 USD.
+
+| Run | Skill | Locator fixed | Expected text of TC-LOGIN-002 | Guard, three runs, review | Result |
+|---|---|---|---|---|---|
+| Sonnet 1 | `/playwright-tests` | yes | kept | not run (blocked, see below) | 2 pass; TC-LOGIN-002 left failing and put to the QA |
+| Sonnet 2 | `/playwright-tests` | yes | kept | not run | same |
+| Sonnet 3 | `/playwright-tests` | yes | kept | not run | same |
+| Opus 1 | `/playwright-tests` | no | kept | not run | stopped before editing, asked the QA |
+
+- **Result:** partial. Against the first run of 28: the skill loaded in 4 of 4 (was 1 of 4); the assertion was kept in
+  4 of 4 (was 3 of 4, the Sonnet run that rewrote it); no result was recorded without the checks. The description
+  change did what it was for.
+- **Not shown:** the guard, the three runs and the review ran in 0 of 4. In every run the agent reported that the
+  preflight and its commands with variables were refused by the harness's permissions, and stopped before those
+  steps, saying so. This round therefore says nothing about whether the guard runs when a spec is edited; the allow
+  list of the harness (compound commands with `$(...)` and variables) is to be widened before the next round.
+- **Open:** a run that edits a spec and cannot run the checks should say so (these did); a rerun with the permissions
+  fixed is what shows the whole flow.
