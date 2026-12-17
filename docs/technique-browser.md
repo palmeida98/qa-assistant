@@ -262,7 +262,7 @@ default and the alternative.
 
 ### 16.1 Choosing and installing
 
-- `project.yaml` → `web.driver: cli | mcp` (default `mcp`) and `web.cli_version: "<exact version>"`. With `cli` the
+- `project.yaml` → `web.driver: cli | mcp | claude` (default `mcp`; `claude` in §16.5) and `web.cli_version: "<exact version>"`. With `cli` the
   preflight prints `Route: functional-web ... (web.driver: cli)`, needs the CLI instead of the MCP, and a missing or
   different version leaves the cases Blocked (tool), never Pass.
 - Installed **in the workspace**: `cd <workspace>/e2e && npm install -D @playwright/cli@<exact version>` and
@@ -304,6 +304,18 @@ Measured on the same 12-step flow (login, add to cart, open the cart; public pra
 
 The rules of §2 to §12 apply to both: the environment is confirmed first, one login per role, the expected result is the
 case's, and a tool failure is never a defect (§9).
+
+### 16.5 The browser of the Claude session (`web.driver: claude`)
+
+For a project whose web rounds run in the browser of the Claude app or in Claude in Chrome. No MCP or CLI is needed in
+the workspace, so the preflight asks for neither; **no script can see whether the session has those tools**, and the
+route line says so: confirm it before the first case, and without them the cases are Blocked (tool).
+
+- The run block records which of the two browsers was used (methodology §14.2). The user signs in: a password is never
+  typed by the assistant. Claude in Chrome acts with the user's own sessions: confirm the account in use before a case.
+- Evidence is text read from the page plus a capture saved in `evidence/<batch>/`; a capture shown only in the
+  conversation is not evidence.
+- `/playwright-tests` and the accessibility route do not change: their tools stay required.
 
 ---
 

@@ -5,6 +5,21 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions of th
 
 ## Unreleased
 
+### Added / Fixed (audit of the framework with a real workspace, 2026-12-17)
+- `scripts/worktree_evidence.py`: lists, and with `--yes` copies to the main checkout, the git-ignored evidence that exists
+  only in a worktree. `qa_report.py audit` says when a missing file is in another worktree, and run
+  from one no longer reports as missing what the main checkout keeps; `/checkpoint` runs it.
+- A key written twice in `project.yaml` is a problem in `validate_project.py` and a warning in the preflight (YAML kept the
+  last block and said nothing).
+- `excel.workbooks.<name>.without_sheets`: a workbook that lacks a sheet of `excel.cases.sheets` can say so. Before, adding a
+  sheet for one platform made the other platform's workbook unreadable, and its results were reported as `unknown`.
+  `validate_project.py` now opens every declared workbook.
+- `qa_report.py`: the raw reports of `run_mobile.py` in `runs/` are no longer listed as batches.
+- `qa_report.py audit` no longer stops with a `TypeError` in a project whose tracker is not `excel` (Jira, Azure DevOps).
+- `web.driver: claude`: web rounds in the browser of the Claude session; the preflight no longer says Blocked for lack of an
+  MCP, and says that it cannot check those tools.
+- `workspace_git.py status` and the preflight say how many commits the checkout is behind its upstream (last fetch).
+
 ### Added / Changed (plan 21, audit of the skills, 2026-12-10)
 - The preflight's iOS verdict follows the simulator-only decision: it needs `xcrun` and the new `ios-simulator` line
   (Maestro with its Java); WebDriverAgent is probed only when `mobile.ios.wda_url` is set.

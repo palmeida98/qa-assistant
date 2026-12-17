@@ -1,5 +1,5 @@
 # Checkpoint detail
-> Read by /checkpoint, step 7: closing a PBI's flow, the quarantine items and the archive.
+> Read by /checkpoint, step 7: closing a PBI's flow, the quarantine items, the archive and evidence in worktrees.
 
 ## Closing the PBI's checkpoint
 - `pbi_state.py close` closes an open item, with who decided for an approval or a question.
@@ -11,6 +11,13 @@
 A quarantine waiting on the QA (proposed, a retest that passed, a proposed end; `python <qa>/scripts/quarantine.py <workspace> report`)
 is an open item of approval for the QA, closed only after `quarantine.py decide` with the QA's confirmation
 (procedures/quarantine.md).
+
+## Evidence in worktrees
+When the session ran in a git worktree, or the audit of step 2 says a missing file is in another checkout, run
+`python <qa>/scripts/worktree_evidence.py <workspace>` (read only). Captures are git-ignored: no commit or merge carries
+them, and removing the worktree deletes them. Copying them with `--yes` is part of saving the session: it only adds files
+to the main checkout, never overwrites and checks each copy. Show a conflict or a file git does not ignore; the user
+decides those. No worktree is removed here.
 
 ## Archive
 In a project folder layout (the workspace is `<project>/repo`), close the checkpoint with

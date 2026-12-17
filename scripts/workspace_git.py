@@ -16,7 +16,7 @@ helper /project-context and /checkpoint call.
   missing names); an initial commit only when there is none yet. Idempotent.
   Refused when .env is tracked or a file over 50 MB would be committed.
 - status: branch, remote, commits not pushed (against the upstream; all of
-  them when there is none), untracked files, tracked files over 50 MB and, with
+  them when there is none), commits of the upstream missing here (last fetch), untracked files, tracked files over 50 MB and, with
   `gh` installed, the remote's visibility.
 - remote --create: prints the `gh repo create OWNER/NAME --private ...` it would
   run and runs it only with --yes (after the user said yes); never without
@@ -141,6 +141,14 @@ def unpushed(workspace: str) -> list[str]:
         return []
     rng = ["@{u}..HEAD"] if upstream(workspace) else ["HEAD"]
     return [x for x in git_ok(workspace, "log", "--format=%h %s", *rng).splitlines() if x.strip()]
+
+
+def behind(workspace: str) -> int:
+    """Commits the upstream has and this checkout does not, as of the last fetch (0 without an upstream). No network."""
+    if not upstream(workspace):
+        return 0
+    r = git(workspace, "rev-list", "--count", "HEAD..@{u}")
+    return int(r.stdout.strip() or 0) if r.returncode == 0 else 0
 
 
 def untracked(workspace: str) -> list[str]:
@@ -303,6 +311,10 @@ def cmd_status(workspace: str, a) -> int:
         print(f"  {c}")
     if len(pending) > 10:
         print(f"  ... and {len(pending) - 10} more")
+    late = behind(workspace)
+    if late:
+        print(f"BEHIND: {late} commit(s) of {up} are not here (as of the last fetch): context.md and the records may be "
+              "old; update when the user says so")
     new = untracked(workspace)
     print(f"untracked: {len(new)} file(s)")
     for p in new[:10]:

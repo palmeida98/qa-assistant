@@ -58,6 +58,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, "scripts")]
 
 import output
+import worktree_evidence
 from common import (
     BUILD_PARTS,
     OutsideWorkspace,
@@ -84,6 +85,13 @@ def batch_name(path: str) -> str:
     return os.path.splitext(os.path.basename(path))[0]
 
 
+def is_flow_report(doc: dict) -> bool:
+    """Whether a file of runs/ is the raw report of run_mobile.py (what Maestro said, by `case`), not a run log (the
+    results recorded, by `tc`): it is the source of a batch, never a batch to fix or to apply."""
+    results = [r for r in doc["results"] if isinstance(r, dict)]
+    return "target" in doc and "run" not in doc and all("suggested_status" in r and "tc" not in r for r in results)
+
+
 def load_batches(workspace: str, proj: dict, names: list[str] | None = None, since: str | None = None) -> list[dict]:
     """The run logs of the workspace (one per batch), oldest first. A file that is not a run log is skipped."""
     folder = run_log_dir(workspace, proj)
@@ -97,7 +105,7 @@ def load_batches(workspace: str, proj: dict, names: list[str] | None = None, sin
                 doc = json.load(f)
         except (OSError, ValueError):
             continue
-        if not isinstance(doc, dict) or not isinstance(doc.get("results"), list):
+        if not isinstance(doc, dict) or not isinstance(doc.get("results"), list) or is_flow_report(doc):
             continue
         results = [r for r in doc["results"] if isinstance(r, dict) and r.get("tc")]
         if since:
@@ -437,11 +445,12 @@ def _evidence_state(workspace: str, item: dict) -> dict:
     return out
 
 
-def _applied_in(workspace: str, cfg: dict) -> dict | str:
+def _applied_in(workspace: str, excel: dict, file: str) -> dict | str:
     """{batch_id: applied_at} of one workbook's control sheet, read only; a str says why it could not be read."""
     try:
         from adapters.excel import ExcelAdapter
-        ad = ExcelAdapter(cfg, base_dir=workspace)
+        from adapters.excel.base import workbook_config
+        ad = ExcelAdapter(workbook_config(excel, file), base_dir=workspace)
         ad.load()
         return {str(b.get("batch_id")): b.get("applied_at") for b in ad.applied_batches()}
     except Exception as e:      # noqa: BLE001 - any failure to read means "unknown", never "not applied"
@@ -451,15 +460,13 @@ def _applied_in(workspace: str, cfg: dict) -> dict | str:
 def _applied_view(workspace: str, proj: dict):
     """A function name -> where it was applied (str), None (not applied) or UNKNOWN (with the reason). Each workbook is
     read once. `excel.workbooks` of project.yaml sends some batches to another workbook ({name: {file, batches}})."""
-    import copy
     tracker = proj.get("tracker")
     if tracker in ("jira", "azure-devops"):
-        return lambda name: (f"sent (tracker/sent/{name}.json)"
-                             if os.path.isfile(os.path.join(workspace, "tracker", "sent", f"{name}.json")) else None)
+        return lambda name, run=None: (f"sent (tracker/sent/{name}.json)"
+                                       if os.path.isfile(os.path.join(workspace, "tracker", "sent", f"{name}.json")) else None)
     if tracker != "excel" or not isinstance(proj.get("excel"), dict):
-        return lambda name: f"{UNKNOWN} (tracker {tracker!r})"
+        return lambda name, run=None: f"{UNKNOWN} (tracker {tracker!r})"
     from adapters.excel.base import route_workbook
-    base = {k: v for k, v in proj["excel"].items() if k != "workbooks"}
     cache: dict[str, dict | str] = {}
 
     def view(name: str, run: dict | None = None):
@@ -471,9 +478,7 @@ def _applied_view(workspace: str, proj: dict):
         if not file:
             return f"{UNKNOWN} (no workbook for it)"
         if file not in cache:
-            cfg = copy.deepcopy(base)
-            cfg["file"] = file
-            cache[file] = _applied_in(workspace, cfg)
+            cache[file] = _applied_in(workspace, proj["excel"], file)
         done = cache[file]
         if isinstance(done, str):
             return f"{UNKNOWN} (the workbook {file} could not be read: {done})"
@@ -532,6 +537,7 @@ def audit(workspace: str, proj: dict, batches: list[dict]) -> dict:
     superseded, _, bad_links = revision_links(every, proj)   # all of them, not a filter
     pass_words = _pass_words(proj)
     out = {"batches": [], "problems": 0}
+    trees = worktree_evidence.checkouts(workspace)
     for b in batches:
         counts = Counter(str(r["tc"]) for r in b["results"])
         repeated = sorted(c for c, n in counts.items() if n > 1)
@@ -560,6 +566,14 @@ def audit(workspace: str, proj: dict, batches: list[dict]) -> dict:
             invalid += [f"{r['tc']}: {e} ({why})" for e, why in state["invalid"]]
             if state["invalid"] and not state["valid"] and not state["missing"]:
                 no_valid.append(str(r["tc"]))
+        in_worktrees = worktree_evidence.elsewhere(workspace, [m.split(": ", 1)[1] for m in missing], trees)
+        # run from a worktree, the ignored captures of the older batches are in the main checkout: kept, not missing
+        in_main = sorted(p for p, tree in in_worktrees.items() if tree == trees[0])
+        in_worktrees = {p: tree for p, tree in in_worktrees.items() if tree != trees[0]}
+        moved = [m for m in missing if m.split(": ", 1)[1] in in_main]
+        missing = [m for m in missing if m not in moved]
+        counts_ev["missing"] -= len(moved)
+        counts_ev["valid"] += len(moved)
         from run_log import proof_gaps
         passes = [r for r in b["results"] if str(r.get("status")) in pass_words]
         proof_problems = sorted(f"{r['tc']}: {'; '.join(proof_gaps(r))}" for r in passes if proof_gaps(r))
@@ -577,7 +591,8 @@ def audit(workspace: str, proj: dict, batches: list[dict]) -> dict:
                  "proof_problems": proof_problems, "pass_without_proof_class": no_proof_class,
                  "absence_observed": absence_seen,
                  "derived_from": b.get("derived_from") if isinstance(b.get("derived_from"), dict) else None,
-                 "already_applied_elsewhere": shared}
+                 "already_applied_elsewhere": shared, "missing_in_worktrees": in_worktrees,
+                 "evidence_in_main_checkout": in_main}
         settled = bool(applied) and not is_unknown(applied)     # unknown is not applied (audit 06.11.2026)
         entry["to_fix"] = bool(repeated or missing or dangling or no_valid or shared
                                or ((questions or proposed or no_priority or proof_problems) and not settled))
@@ -606,6 +621,13 @@ def _audit_flags(e: dict) -> list[tuple[str, bool]]:
         flags.append((f"case repeated: {', '.join(e['repeated'])}", True))
     if e["missing_evidence"]:
         flags.append((f"evidence named but missing: {'; '.join(e['missing_evidence'])}", True))
+    if e.get("missing_in_worktrees"):
+        trees = sorted(set(e["missing_in_worktrees"].values()))
+        text = (f"{len(e['missing_in_worktrees'])} of the missing file(s) exist in another checkout ({', '.join(trees)}) "
+                "and would be lost with it: scripts/worktree_evidence.py <workspace> --yes copies them to the main checkout")
+        flags.append((text, True))
+    if e.get("evidence_in_main_checkout"):
+        flags.append((f"{len(e['evidence_in_main_checkout'])} evidence file(s) are in the main checkout, not in this worktree", False))
     if e.get("invalid_evidence"):
         flags.append((f"evidence marked invalid (kept on file, not proof of the result): {'; '.join(e['invalid_evidence'])}",
                       True))

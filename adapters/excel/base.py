@@ -66,6 +66,27 @@ def workbook_patterns(excel: dict) -> list[tuple[str, str, list[str]]]:
     return out
 
 
+def workbook_config(excel: dict, file: str) -> dict:
+    """The configuration of one workbook of the project: `excel:` without `workbooks`, with its `file` and without the case
+    sheets that workbook declares it does not have (`excel.workbooks.<name>.without_sheets`, technique-excel.md section
+    0). Every reader and writer of a declared workbook takes its configuration from here."""
+    excel = excel or {}
+    out = {**{k: v for k, v in excel.items() if k != "workbooks"}, "file": file}
+    cases = excel.get("cases")
+    for key, name, _patterns in workbook_patterns(excel):
+        absent = excel["workbooks"][key].get("without_sheets") if key in excel["workbooks"] else None
+        if os.path.normpath(name) != os.path.normpath(str(file)) or not absent or not isinstance(cases, dict):
+            continue
+        absent = [absent] if isinstance(absent, str) else [str(x) for x in absent]
+        sheets = cases.get("sheets") or {}
+        unknown = [x for x in absent if x not in sheets.values()]
+        if unknown:
+            raise ConfigError(f"configuration: excel.workbooks.{key}.without_sheets names sheets that are not in "
+                              f"excel.cases.sheets: {unknown}")
+        out["cases"] = {**cases, "sheets": {p: s for p, s in sheets.items() if s not in absent}}
+    return out
+
+
 def configured_workbook(excel: dict, batch_id: str | None) -> tuple[str, str]:
     """(file, where it comes from) of the workbook a batch belongs to by project.yaml alone: the first entry of
     `excel.workbooks` whose patterns match the batch's name, else `excel.file`."""
@@ -394,13 +415,18 @@ class ExcelAdapter:
             hint = (" (a workspace from before the translation: convert it with scripts/migrate_workspace.py)"
                     if os.path.exists(old) else "")
             raise ConfigError(f"{path} does not exist{hint}")
-        if not file:
-            import yaml
+        import yaml
 
-            with open(path, encoding="utf-8-sig") as f:
-                excel = (yaml.safe_load(f) or {}).get("excel") or {}
-            file = workbook_for(excel, batch)[0] or None
-        return cls.from_yaml(path, section="excel", file=file)
+        with open(path, encoding="utf-8-sig") as f:
+            data = yaml.safe_load(f) or {}
+        if "excel" not in data:
+            raise ConfigError(f"{path}: section 'excel' is missing")
+        excel = data["excel"] or {}
+        file = file or workbook_for(excel, batch)[0]
+        if os.path.isabs(str(file or "")):      # $QA_WORKBOOK may be absolute: compared as project.yaml writes it
+            inside = os.path.relpath(os.path.realpath(file), os.path.realpath(workspace))
+            file = file if inside.startswith("..") else inside
+        return cls(workbook_config(excel, file), base_dir=os.path.dirname(os.path.abspath(path)))
 
     @staticmethod
     def _validate(cfg: dict) -> dict:

@@ -13,7 +13,7 @@ metadata:
   failures: "An inconsistency (Question open, evidence missing, a case repeated) is shown and the batch is not applied. The adapters' exit codes are followed, nothing is forced."
   resume: "context.md is the resume point; the detail stays in runs/, analysis/, memory/ and archive/context/."
   requires-modules: "adapters.excel, adapters.tracker"
-  requires-scripts: "scripts/workspace_select.py, scripts/run_log.py, scripts/qa_report.py, scripts/compact_context.py, scripts/workspace_git.py, scripts/pbi_state.py, scripts/quarantine.py, scripts/archive_check.py, scripts/qa_python.py"
+  requires-scripts: "scripts/workspace_select.py, scripts/run_log.py, scripts/qa_report.py, scripts/compact_context.py, scripts/workspace_git.py, scripts/pbi_state.py, scripts/quarantine.py, scripts/archive_check.py, scripts/worktree_evidence.py, scripts/qa_python.py"
   requires-docs: "procedures/rules.md, procedures/preflight.md, procedures/apply.md, procedures/quarantine.md, procedures/checkpoint-detail.md, methodology.md, technique-excel.md"
   requires-tools: "git"
 ---
