@@ -458,6 +458,39 @@ def read_project(workspace: str) -> dict:
         return yaml.safe_load(f) or {}
 
 
+def duplicate_keys(workspace: str) -> list[str]:
+    """Keys written twice in the same map of project.yaml, as `path (lines a and b)`. YAML keeps only the last one, so
+    the first block stops counting with no error (found on 17.12.2026: a second `tickets:` hid the first). [] when the
+    file is missing or is not valid YAML: those are said elsewhere."""
+    try:
+        with open(os.path.join(workspace, "project.yaml"), encoding="utf-8-sig") as f:
+            tree = yaml.compose(f, Loader=yaml.SafeLoader)
+    except (OSError, ValueError, yaml.YAMLError):
+        return []
+    found, visited = [], set()
+
+    def walk(node, where):
+        if node is None or id(node) in visited:     # an alias points to a node already read
+            return
+        visited.add(id(node))
+        if isinstance(node, yaml.MappingNode):
+            seen = {}
+            for key, value in node.value:
+                name = str(key.value)
+                path = f"{where}.{name}" if where else name
+                line = key.start_mark.line + 1
+                if name in seen and name != "<<":
+                    found.append(f"{path} (lines {seen[name]} and {line})")
+                seen[name] = line
+                walk(value, path)
+        elif isinstance(node, yaml.SequenceNode):
+            for i, value in enumerate(node.value):
+                walk(value, f"{where}[{i}]")
+
+    walk(tree, "")
+    return found
+
+
 VARIABLE_NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 
 

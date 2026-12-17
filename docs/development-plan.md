@@ -2051,10 +2051,26 @@ fix. Specification first (rules.md §19, skills-spec.md §4, technique-mobile.md
 | 21.7 Evals | scenarios 22–27 in `skills-evals.md` (routing, guard, review, over-triggering), three runs each and a second model | Run 11.12.2026: 22, 23, 26, 27 pass; 24 partial; 25 partial: with a runnable fixture the guard and the three runs were seen in 4 of 4, the review before recording in 2 of 4 (deterministic gate added in 21.8; rerun 12.12.2026: review before the result in 3 of 3 recorded runs); scenarios 22-27 run again at cb7c403, see skills-evals.md |
 | 21.8 Small fixes | rules.md §9–10 marked retired; `requires-docs` read by section; `allowed-tools` not adopted (skills-spec.md §4) | Done (10.12.2026) |
 
+## Phase 22 — Audit with a real workspace (17.12.2026)
+
+Goal: fix what running the framework on a workspace in daily use showed and the fictional fixtures had not: proof kept only
+in worktrees, configuration dropped in silence, a second workbook that stopped opening. Specification:
+`technique-workspaces.md` §7.1 and `technique-excel.md` §0.
+
+| Task | Scope | State |
+|---|---|---|
+| 22.1 Evidence in worktrees | `scripts/worktree_evidence.py`; the hint in `qa_report.py audit`; `/checkpoint` | Done (17.12.2026) |
+| 22.2 Keys written twice | `common.duplicate_keys`; refused by `validate_project.py`, warned by the preflight | Done (17.12.2026) |
+| 22.3 Several workbooks | `workbook_config` and `without_sheets`; every declared workbook opened by `validate_project.py` | Done (17.12.2026) |
+| 22.4 Report | raw Maestro reports are not batches; `audit` works with every tracker | Done (17.12.2026) |
+| 22.5 Stale checkout | commits behind the upstream in the preflight and in `workspace_git.py status` | Done (17.12.2026) |
+| 22.6 Web route of Claude's browser | a `web.driver` value for it: today the preflight says Blocked when the round runs in that browser | Open, needs a decision |
+
 ## Change log of this plan
 
 | Date | Change |
 |---|---|
+| 2026-12-17 | Phase 22 registered; 22.1–22.5 done with fictional fixtures, 22.6 open. |
 | 2026-12-11 | 21.7: scenarios 22–27 run (24 runs, Sonnet ×3 and Opus ×1 each); routing and `/manage-bugs` review pass, §19 for specs and flows not yet exercised. |
 | 2026-12-10 | Phase 21 registered and 21.1–21.6 and 21.8 done from the audit of the skills; 21.7 (evals) written, not run. |
 | 2026-11-27 | 18.7 closed: CLI against MCP measured on the same flow (2.9 k against 16.3 k characters returned plus 22.3 k of schemas once; similar time); Phase 18 done. |

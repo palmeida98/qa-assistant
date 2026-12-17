@@ -795,6 +795,7 @@ def preflight(skill: str, hint: str | None = None, workspace: str | None = None,
         if status in (INCOMPLETE, NOT_CONFIGURED):
             report["proposes"] = ONBOARDING
         return NOT_USABLE, report
+    report["warnings"] += _workspace_warnings(project.path)
     environments = proj.get("environments") if isinstance(proj.get("environments"), dict) else {}
     report["environments"] = sorted(str(k) for k in environments)
     if status == VALID:
@@ -836,6 +837,22 @@ def preflight(skill: str, hint: str | None = None, workspace: str | None = None,
         if "tickets" in sync.listed(doc, "requires-config"):
             report["sources"] = _ticket_sources(project.path)
     return OK, report
+
+
+def _workspace_warnings(workspace: str) -> list[str]:
+    """What makes a session work on something other than what the user thinks: a key of project.yaml written twice (only
+    the last counts) and a checkout behind its upstream (an old context.md). Read only, no network."""
+    import workspace_git
+    from common import duplicate_keys
+    out = [f"project.yaml: {k} is written twice and only the last one counts" for k in duplicate_keys(workspace)]
+    try:
+        late = workspace_git.behind(workspace) if workspace_git.own_repository(workspace) else 0
+    except (OSError, workspace_git.UsageError):
+        late = 0
+    if late:
+        out.append(f"this checkout is {late} commit(s) behind its upstream (as of the last fetch): context.md and the "
+                   "records may be old. Say it before resuming; pull only when the user says so")
+    return out
 
 
 def _readiness(via: str, lines: list[dict]) -> list[dict]:

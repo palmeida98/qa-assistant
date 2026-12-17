@@ -593,10 +593,26 @@ def base_problems(proj: dict) -> tuple[list[str], list[str]]:
     return problems, warnings
 
 
+def other_workbooks_problems(workspace: str, proj: dict) -> list[str]:
+    """The workbooks of `excel.workbooks` that do not open with the configuration: nothing could be applied to them, and
+    the reports would say `unknown` for every batch of theirs."""
+    from adapters.excel import ConfigError, ExcelAdapter
+    from adapters.excel.base import workbook_patterns
+    out = []
+    for key, file, _patterns in workbook_patterns(proj.get("excel") or {}):
+        try:
+            ExcelAdapter.from_project(workspace, file=file).load()
+        except (ConfigError, OSError, KeyError, ValueError) as e:
+            out.append(f"excel.workbooks.{key} ({file}): {e}")
+    return out
+
+
 def validate(workspace: str) -> tuple[list[str], list[str]]:
-    from common import env_inline_comments, read_project
+    from common import duplicate_keys, env_inline_comments, read_project
     proj = read_project(workspace)
     problems, warnings = base_problems(proj)
+    problems += [f"project.yaml: the key {k} is written twice and only the last one counts: join the two blocks"
+                 for k in duplicate_keys(workspace)]
     modules = proj.get("modules") or []
     p, w = ci_section(workspace, proj)
     problems += p
@@ -625,6 +641,7 @@ def validate(workspace: str) -> tuple[list[str], list[str]]:
         except (ConfigError, FileNotFoundError, KeyError) as e:
             problems.append(f"excel: {e}")
         else:
+            problems += other_workbooks_problems(workspace, proj)
             cc = ad.cross_check()
             if cc:
                 warnings.append(f"excel: the workbook has {len(cc)} cross-check problem(s) (e.g. {cc[0]})")

@@ -207,6 +207,23 @@ Then it presents the project, the task, the environment keys, the tools, the wri
 | `evidence/` | Proof of execution | Proportional to the project's policy |
 | `history/` | Protected history | Never changed |
 
+### 7.1 Sessions in a git worktree
+
+A session may run in a worktree of the workspace (the Claude desktop app makes one per session). Two things do not follow
+its branch (found in a real workspace on 17.12.2026: 55 files named by applied results were only in worktrees):
+
+- **Evidence.** Captures and videos are git-ignored, so they stay in the worktree's `evidence/` and are deleted with it,
+  without a warning. `python scripts/worktree_evidence.py <workspace>` lists them and `--yes` copies them to the main
+  checkout (never overwrites; SHA-256 checked). `qa_report.py audit` says when a missing file is in another worktree
+  (run from a worktree, a file that is in the main checkout is not missing), and
+  `/checkpoint` runs the command (`procedures/checkpoint-detail.md`).
+- **The main checkout.** Work merged from worktrees through the remote leaves the main checkout behind. The preflight
+  warns with the number of commits and `workspace_git.py status` prints `BEHIND`, both as of the last fetch: neither
+  fetches or pulls.
+
+The preflight also warns about a key written twice in `project.yaml`, which `validate_project.py` refuses: YAML keeps only
+the last block.
+
 ## 8. The skill contract and routing
 
 Each skill's frontmatter has a `metadata` map of plain strings, the **single source** of its contract. `python scripts/workspace_select.py skills` prints the catalogue from it, so there is no second list to keep in step:

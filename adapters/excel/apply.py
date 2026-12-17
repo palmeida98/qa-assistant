@@ -56,6 +56,7 @@ from .base import (
     explicit_workbook,
     read_batch,
     route_workbook,
+    workbook_config,
     workbook_files,
 )
 
@@ -201,7 +202,6 @@ def _applied_elsewhere(workspace: str, proj: dict, batch_id: str, own: str) -> s
     """The other declared workbook whose control sheet already lists this batch, or None. A workbook that cannot be
     read is skipped here (its own apply reports it); the batch's own workbook is checked by apply_batch."""
     excel = proj.get("excel") if isinstance(proj.get("excel"), dict) else {}
-    base = {k: v for k, v in excel.items() if k != "workbooks"}
 
     def full(x):
         return os.path.normcase(os.path.abspath(os.path.join(workspace, x)))
@@ -209,7 +209,7 @@ def _applied_elsewhere(workspace: str, proj: dict, batch_id: str, own: str) -> s
         if full(file) == full(own) or not os.path.isfile(os.path.join(workspace, file)):
             continue
         try:
-            other = ExcelAdapter({**base, "file": file}, base_dir=workspace)
+            other = ExcelAdapter(workbook_config(excel, file), base_dir=workspace)
             other.wb = openpyxl.load_workbook(other.path, read_only=False, data_only=True)
             if any(b.get("batch_id") == batch_id for b in other.applied_batches()):
                 return file

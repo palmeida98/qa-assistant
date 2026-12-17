@@ -331,11 +331,10 @@ def applied(workspace: str, proj: dict, name: str) -> str | None:
         # every workbook the project declares, not only the batch's own: a batch applied anywhere is immutable,
         # whatever its name says now (a renamed pattern, an old override)
         from adapters.excel import ExcelAdapter
-        from adapters.excel.base import workbook_files
-        base = {k: v for k, v in (proj.get("excel") or {}).items() if k != "workbooks"}
+        from adapters.excel.base import workbook_config, workbook_files
         for file in workbook_files(proj):
             try:
-                ad = ExcelAdapter({**base, "file": file}, base_dir=workspace)
+                ad = ExcelAdapter(workbook_config(proj.get("excel") or {}, file), base_dir=workspace)
                 ad.load()
             except Exception as e:      # noqa: BLE001 - unreadable: say so, the other workbooks are still read
                 print(f"warning: the workbook {file} could not be read to check whether {name} was applied ({e})",
