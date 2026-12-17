@@ -217,6 +217,12 @@ its branch (found in a real workspace on 17.12.2026: 55 files named by applied r
   checkout (never overwrites; SHA-256 checked). `qa_report.py audit` says when a missing file is in another worktree
   (run from a worktree, a file that is in the main checkout is not missing), and
   `/checkpoint` runs the command (`procedures/checkpoint-detail.md`).
+- **Evidence paths.** A run log names evidence relative to the workspace (`evidence/<batch>/<file>`). `run_log.py add` and
+  `attach` turn an absolute path of the workspace, of its main checkout or of a worktree inside it into that form. Logs
+  written before keep the absolute path (an applied batch is never rewritten): `qa_report.py audit` and the tracker
+  adapters look for the same file in the workspace they run on, so a removed worktree does not make kept proof missing,
+  and proof that is only in a live worktree is reported before it is lost. A worktree outside the main checkout is not
+  recognised in an old absolute path: the file stays reported as missing.
 - **The main checkout.** Work merged from worktrees through the remote leaves the main checkout behind. The preflight
   warns with the number of commits and `workspace_git.py status` prints `BEHIND`, both as of the last fetch: neither
   fetches or pulls.

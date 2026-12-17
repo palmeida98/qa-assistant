@@ -428,6 +428,31 @@ def main_checkout(root: str) -> str:
     return os.path.dirname(common) if os.path.basename(common) == ".git" else root
 
 
+def evidence_local(workspace: str, path: str) -> str:
+    """An absolute path of the workspace's own evidence as `evidence/...`; any other path unchanged. The file may be named
+    in the workspace, in its main checkout, or in a worktree inside the main checkout, also one that was removed: the
+    folder before `evidence/` must be one of those or no longer exist (docs/evidence/ is not the workspace's evidence)."""
+    if not os.path.isabs(path):
+        return path
+    main = main_checkout(os.path.abspath(workspace))
+    real = os.path.join(plain_path(os.path.realpath(os.path.dirname(path))), os.path.basename(path))     # case kept
+    for root in (_real(workspace), _real(main)):
+        try:
+            if os.path.commonpath([root, os.path.normcase(real)]) != root:
+                continue
+        except ValueError:      # another drive
+            continue
+        parts = os.path.relpath(real, root).split(os.sep)
+        if "evidence" not in parts[:-1]:
+            continue
+        at = parts.index("evidence")
+        top = os.path.join(root, *parts[:at])
+        if at == 0 or not os.path.exists(top) or (os.path.isfile(os.path.join(top, ".git"))
+                                                  and _real(main_checkout(top)) == _real(main)):
+            return "/".join(parts[at:])
+    return path
+
+
 def git_state(root: str) -> dict:
     """{"commit", "branch", "dirty"} of a checkout; None values without git or outside a repository. Read only."""
     def ask(*args):

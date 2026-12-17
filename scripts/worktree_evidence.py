@@ -32,7 +32,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 
 import workspace_git as wg
-from common import OutsideWorkspace, workspace_path
+from common import OutsideWorkspace, evidence_local, workspace_path
 
 FOLDER = "evidence"
 
@@ -86,7 +86,8 @@ def elsewhere(workspace: str, paths: list[str], every: list[str]) -> dict[str, s
     others = [c for c in every if os.path.realpath(c) != here]
     found = {}
     for p in paths:
-        where = next((c for c in others if glob.glob(os.path.join(glob.escape(c), p)) or os.path.exists(os.path.join(c, p))),
+        rel = evidence_local(workspace, p)
+        where = next((c for c in others if glob.glob(os.path.join(glob.escape(c), rel)) or os.path.exists(os.path.join(c, rel))),
                      None)      # the run log may name a pattern
         if where:
             found[p] = where

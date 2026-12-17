@@ -64,6 +64,7 @@ from common import (
     OutsideWorkspace,
     atomic_write,
     defect_priority_problem,
+    evidence_local,
     read_project,
     ts_key,
     workspace_path,
@@ -432,14 +433,15 @@ def _invalid_marks(item: dict) -> dict:
 def _evidence_state(workspace: str, item: dict) -> dict:
     """The evidence of one result in three apart lists: `valid` (named, present, not marked invalid), `invalid` ((path,
     reason): marked, whether or not the file is still there) and `missing` (named, not marked, not on disk). A pattern
-    counts as present when it matches a file."""
+    counts as present when it matches a file. A path written whole is looked for in this workspace (evidence_local): the
+    worktree it names may be gone, or go."""
     marks = _invalid_marks(item)
     out = {"valid": [], "invalid": [], "missing": []}
     for e in _evidence(item):
         if e in marks:
             out["invalid"].append((e, marks[e]))
             continue
-        full = os.path.join(workspace, e)
+        full = os.path.join(workspace, evidence_local(workspace, e))
         found = glob.glob(full) if any(c in e for c in "*?[") else os.path.exists(full)
         out["valid" if found else "missing"].append(e)
     return out

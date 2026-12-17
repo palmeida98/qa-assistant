@@ -25,6 +25,7 @@ sys.path[:0] = [ROOT, os.path.join(ROOT, "scripts"), os.path.join(ROOT, "tests",
 import common
 import openpyxl
 import qa_report as qr
+import run_log
 import validate_project
 import workspace_git as wg
 import workspace_select
@@ -33,6 +34,7 @@ from build_fixture import build
 
 from adapters.excel import ConfigError, ExcelAdapter
 from adapters.excel.base import workbook_config
+from adapters.tracker.base import evidence_path
 
 with open(os.path.join(ROOT, "adapters", "excel", "example.yaml"), encoding="utf-8") as _f:
     CFG = yaml.safe_load(_f)
@@ -155,6 +157,58 @@ class WorktreeEvidence(Git):
         self.assertEqual(entry["missing_evidence"], ["TC-CHK-001: evidence/b1/lost.png"])
         self.assertEqual((entry["evidence_in_main_checkout"], entry["missing_in_worktrees"]), (["evidence/b1/TC-CHK-001*.png"], {}))
         self.assertEqual(entry["evidence_counts"], {"valid": 1, "invalid": 0, "missing": 1})
+
+    def audit_of(self, workspace, evidence):
+        item = {"tc": "TC-CHK-001", "status": "Pass", "actual_result": "ok", "ts": "2026-12-17T10:00:00", "evidence": evidence}
+        write(os.path.join(workspace, "runs", "batch_web_01.json"), json.dumps({"run": {"platform": "web"}, "results": [item]}))
+        proj = common.read_project(workspace)
+        return qr.audit(workspace, proj, qr.load_batches(workspace, proj))["batches"][0]
+
+    def test_an_absolute_path_of_a_removed_worktree_is_found_in_the_main_checkout(self):
+        inner = os.path.join(self.ws, ".claude", "worktrees", "old")
+        self.git("worktree", "add", "-q", "-b", "old", inner)
+        path = os.path.join(inner, self.PNG)
+        write(path, b"capture")
+        entry = self.audit_of(self.ws, [path])      # alive: the proof is only there, and that is said before it is lost
+        self.assertEqual(list(entry["missing_in_worktrees"]), [path])
+        write(os.path.join(self.ws, self.PNG), b"capture")
+        self.git("worktree", "remove", "--force", inner)
+        entry = self.audit_of(self.ws, [path, os.path.join(inner, "evidence/b1/lost.png")])
+        self.assertEqual(entry["missing_evidence"], [f"TC-CHK-001: {inner}/evidence/b1/lost.png"])
+        self.assertEqual(entry["evidence_counts"], {"valid": 1, "invalid": 0, "missing": 1})
+        self.assertEqual(self.audit_of(self.tree, [path])["evidence_in_main_checkout"], [path])
+        self.assertEqual(evidence_path(self.ws, path), os.path.join(self.ws, self.PNG))
+
+    def test_only_the_workspaces_own_evidence_is_made_relative(self):
+        for path in (self.PNG, os.path.join(self.base, "other", self.PNG), os.path.join(self.ws, "notes.png")):
+            self.assertEqual(common.evidence_local(self.ws, path), path)
+        os.makedirs(os.path.join(self.ws, "docs"))
+        inside = os.path.join(self.ws, "docs", "evidence", "a.png")
+        self.assertEqual(common.evidence_local(self.ws, inside), inside)
+        self.assertEqual(common.evidence_local(self.ws, os.path.join(self.ws, self.PNG)), self.PNG)
+        self.assertEqual(common.evidence_local(self.tree, os.path.join(self.tree, self.PNG)), self.PNG)
+        self.assertEqual(common.evidence_local(self.tree, os.path.join(self.ws, self.PNG)), self.PNG)
+
+    def test_the_run_log_writes_relative_paths_and_marks_an_old_absolute_one(self):
+        write(os.path.join(self.ws, "project.yaml"), yaml.safe_dump(
+            {"project": "Demo Shop", "tracker": "jira", "jira": {"results": {"statuses": {"Pass": "PASSED", "Fail": "FAILED"}}}}))
+        write(os.path.join(self.ws, "tracker", "cases.json"), json.dumps({"cases": [{"id": "TC-CHK-001", "title": "x"}]}))
+        path = os.path.join(self.ws, self.PNG)
+        log, _ = run_log.add(self.ws, "batch_web_02", "TC-CHK-001", "Fail", "seen", evidence=[path, self.PNG])
+        def item():
+            with open(log, encoding="utf-8") as f:
+                return json.load(f)["results"][0]
+        self.assertEqual(item()["evidence"], self.PNG)
+        run_log.attach(self.ws, "batch_web_02", "TC-CHK-001", evidence=[path, path.replace(".png", "_2.png")])
+        self.assertEqual(item()["evidence"], [self.PNG, self.PNG.replace(".png", "_2.png")])
+        with open(log, encoding="utf-8") as f:
+            doc = json.load(f)
+        doc["results"][0]["evidence"] = path
+        write(log, json.dumps(doc))
+        run_log.attach(self.ws, "batch_web_02", "TC-CHK-001", evidence=[self.PNG])
+        self.assertEqual(item()["evidence"], path)
+        run_log.attach(self.ws, "batch_web_02", "TC-CHK-001", invalid=[self.PNG], reason="blank")
+        self.assertEqual([m["path"] for m in item()["evidence_invalid"]], [path])
 
 
 class Behind(Git):
