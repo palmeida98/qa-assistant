@@ -2065,11 +2065,13 @@ in worktrees, configuration dropped in silence, a second workbook that stopped o
 | 22.4 Report | raw Maestro reports are not batches; `audit` works with every tracker | Done (17.12.2026) |
 | 22.5 Stale checkout | commits behind the upstream in the preflight and in `workspace_git.py status` | Done (17.12.2026) |
 | 22.6 Web route of Claude's browser | `web.driver: claude`: the preflight asks for no MCP and says the session's tools are to be confirmed (`technique-browser.md` §16.5) | Done (17.12.2026) |
+| 22.7 Absolute evidence paths | `common.evidence_local`: `run_log.py` writes `evidence/...`; the audit and the tracker adapters read old absolute paths, also of a removed worktree (`technique-workspaces.md` §7.1) | Done (17.12.2026) |
 
 ## Change log of this plan
 
 | Date | Change |
 |---|---|
+| 2026-12-17 | 22.7: removing a worktree made the audit report kept captures as missing (absolute paths in the run log). |
 | 2026-12-17 | Phase 22 registered; 22.1–22.6 done with fictional fixtures. |
 | 2026-12-11 | 21.7: scenarios 22–27 run (24 runs, Sonnet ×3 and Opus ×1 each); routing and `/manage-bugs` review pass, §19 for specs and flows not yet exercised. |
 | 2026-12-10 | Phase 21 registered and 21.1–21.6 and 21.8 done from the audit of the skills; 21.7 (evals) written, not run. |

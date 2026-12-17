@@ -9,6 +9,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions of th
 - `scripts/worktree_evidence.py`: lists, and with `--yes` copies to the main checkout, the git-ignored evidence that exists
   only in a worktree. `qa_report.py audit` says when a missing file is in another worktree, and run
   from one no longer reports as missing what the main checkout keeps; `/checkpoint` runs it.
+- Evidence recorded with an absolute path: `run_log.py add` and `attach` now write it as `evidence/...`, and the audit and the
+  tracker adapters find the file of an older log in the workspace. Before, removing a worktree made the audit report as
+  missing captures that the main checkout kept.
 - A key written twice in `project.yaml` is a problem in `validate_project.py` and a warning in the preflight (YAML kept the
   last block and said nothing).
 - `excel.workbooks.<name>.without_sheets`: a workbook that lacks a sheet of `excel.cases.sheets` can say so. Before, adding a

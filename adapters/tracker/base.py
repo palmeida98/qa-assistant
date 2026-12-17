@@ -10,12 +10,16 @@ from __future__ import annotations
 import json
 import os
 import re
+import sys
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime
 
 from adapters.excel.base import batch_hash
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "scripts"))
+from common import evidence_local
 
 from .config import TASKS, TrackerConfig, is_question, not_sent
 from .errors import InvalidInput, NotImplementedYet
@@ -118,7 +122,7 @@ def resolve_input(workspace: str, path: str) -> str:
 def evidence_path(workspace: str, rel: str) -> str | None:
     """The absolute path of an evidence file, or None when it is outside the workspace's evidence/."""
     base = os.path.realpath(os.path.join(workspace, "evidence"))
-    real = os.path.realpath(os.path.join(workspace, rel))
+    real = os.path.realpath(os.path.join(workspace, evidence_local(workspace, rel)))
     return real if real.startswith(base + os.sep) else None
 
 

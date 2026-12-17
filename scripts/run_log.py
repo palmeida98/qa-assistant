@@ -46,6 +46,7 @@ Writes the session's run log (methodology 7.1; plan 11.2), instead of a helper i
   time nor the end can come after `recorded_at`; the same time again changes nothing; an applied batch is refused (exit
   1), an unknown batch or case is exit 2.
 - Evidence: `--evidence` takes one or more paths and may be repeated; every path is kept, in the order given, once.
+  An absolute path of the workspace's evidence is written as `evidence/...` (technique-workspaces.md 7.1).
   `attach --invalid PATH ... --reason TEXT` marks evidence the result already has as showing nothing useful
   (`evidence_invalid`: path, reason, when) without deleting it or taking it out of the list; the same mark again changes
   nothing, another reason for the same path is refused, a path the result does not have is exit 2.
@@ -126,6 +127,7 @@ from common import (
     atomic_write,
     defect_priority_problem,
     defect_priority_rule,
+    evidence_local,
     parse_when,
     read_project,
     same_build,
@@ -544,7 +546,8 @@ def add(workspace: str, batch: str, case: str, status: str, actual: str, bug: st
                 raise Refused(f"{name} was already {where}: it is never changed; write the correction to a new batch, "
                               f"e.g. {next_name(workspace, proj, name)}, with only the cases to correct")
             return _add(path, doc_for=path, case=case, status=status, actual=actual, bug=bug, new_defect=new_defect,
-                        evidence=evidence, environment=environment, build=build, now=now, replace=replace, mode=mode,
+                        evidence=[evidence_local(workspace, e) for e in evidence or [] if e],
+                        environment=environment, build=build, now=now, replace=replace, mode=mode,
                         executed_at=executed_at, executed_source=executed_source, ended_at=ended_at, proof=proof,
                         case_pending_add=pending, review_waived=(review_waived or "").strip() or None)
     except WorkspaceBusy as e:
@@ -700,7 +703,8 @@ def attach(workspace: str, batch: str, case: str, bug: str | None = None, new_de
     after when nothing changed. `invalid` marks evidence paths of the result as showing nothing useful, with the
     `reason` (they stay in the list, never deleted). Refused / UsageError as in the header."""
     reason = " ".join(str(reason or "").split()) or None
-    invalid = list(dict.fromkeys(p for p in (invalid or []) if p))
+    evidence = [evidence_local(workspace, e) for e in evidence or [] if e]
+    invalid = list(dict.fromkeys(evidence_local(workspace, p) for p in (invalid or []) if p))
     if not (bug or new_defect is not None or evidence or invalid):
         raise UsageError("nothing to attach: give --bug, --new-defect, --evidence or --invalid")
     if invalid and not reason:
@@ -751,7 +755,8 @@ def attach(workspace: str, batch: str, case: str, bug: str | None = None, new_de
                 # only the paths not recorded yet are added, after the recorded ones, which stay as they were
                 # written (a list of one stays a list); naming a recorded path again changes nothing
                 old = before.get("evidence")
-                new = [e for e in dict.fromkeys(evidence) if e and e not in _paths(old)]
+                have = {evidence_local(workspace, p) for p in _paths(old)}
+                new = [e for e in dict.fromkeys(evidence) if e not in have]
                 if new:
                     if old in (None, "", []):
                         item["evidence"] = new[0] if len(new) == 1 else new
@@ -759,6 +764,9 @@ def attach(workspace: str, batch: str, case: str, bug: str | None = None, new_de
                         item["evidence"] = (old if isinstance(old, list) else [old]) + new
             if invalid:
                 have = _paths(item.get("evidence"))
+                # a path recorded whole before 17.12.2026 is marked as it was written
+                written = {evidence_local(workspace, p): p for p in have}
+                invalid = [p if p in have else written.get(p, p) for p in invalid]
                 missing = [p for p in invalid if p not in have]
                 if missing:
                     raise UsageError(f"{', '.join(missing)} is not in the evidence of {item.get('tc')} "
