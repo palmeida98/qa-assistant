@@ -745,6 +745,16 @@ class Preflight(Base):
         self.assertEqual(route["missing"], ["playwright-cli"])             # the MCP is no requirement of this route
         self.assertNotIn("mcp", {t["tool"] for t in report["tools"]})
 
+    def test_the_web_route_in_the_browser_of_the_session_needs_no_mcp_and_says_it_is_not_checked(self):
+        make_project(self.root, "demo/claude", modules=["functional-web", "exploratory"], web={"driver": "claude"})
+        with mock.patch("validate_project.environment", return_value=[(False, "node", "missing")]):
+            code, report = self.preflight("run-tests", "demo/claude")
+        self.assertEqual(code, ws.OK)
+        for route in report["routes"]:
+            self.assertEqual((route["missing"], route["ready"][0]["ready"]), ([], True))
+            self.assertIn("not checked here", route["why"])
+        self.assertEqual({t["tool"] for t in report["tools"]} & {"mcp", "node"}, set())
+
     def test_a_route_names_its_missing_tools_and_the_others_go_on(self):
         make_project(self.root, "demo/both", modules=["functional-web", "mobile"],
                      mobile={"app_id": "pt.demo.app", "platform": "ios", "flows": "flows"})

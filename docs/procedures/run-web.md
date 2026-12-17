@@ -10,7 +10,8 @@
 2. Confirm the environment against project.yaml (technique-browser.md section 2) and that the credential
    variables of the batch's roles exist in .env (only that they exist; never show values).
 3. For a case that already passed twice, prefer the specs of /playwright-tests (level N2). Otherwise use the browser driver of project.yaml (level N1): `web.driver: cli` runs the Playwright CLI through
-   scripts/pw_cli.py (technique-browser.md section 16), anything else the Playwright MCP (section 1). If it is not
+   scripts/pw_cli.py (technique-browser.md section 16), `web.driver: claude` uses the browser tools of this session
+   (section 16.5), anything else the Playwright MCP (section 1). If it is not
    available, stop and tell the user how to connect or install it, or use another available browser, recording the
    environment difference.
 4. Follow technique-browser.md for authentication (one login per role), locators and verification.

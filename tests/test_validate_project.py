@@ -360,6 +360,7 @@ class Validate(unittest.TestCase):
 
     def test_web_section(self):
         self.assertEqual(self.with_(web={"driver": "cli", "cli_version": "0.1.25"}), ([], []))
+        self.assertEqual(self.with_(web={"driver": "claude"}), ([], []))
         self.assertEqual(self.with_(web={"driver": "mcp"}), ([], []))
         for web, fragment in [({"driver": "playwright"}, "web.driver"),
                               ({"driver": "cli"}, "web.cli_version is missing"),

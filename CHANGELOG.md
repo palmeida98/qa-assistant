@@ -16,6 +16,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions of th
   `validate_project.py` now opens every declared workbook.
 - `qa_report.py`: the raw reports of `run_mobile.py` in `runs/` are no longer listed as batches.
 - `qa_report.py audit` no longer stops with a `TypeError` in a project whose tracker is not `excel` (Jira, Azure DevOps).
+- `web.driver: claude`: web rounds in the browser of the Claude session; the preflight no longer says Blocked for lack of an
+  MCP, and says that it cannot check those tools.
 - `workspace_git.py status` and the preflight say how many commits the checkout is behind its upstream (last fetch).
 
 ### Added / Changed (plan 21, audit of the skills, 2026-12-10)

@@ -241,7 +241,7 @@ CLI_VERSION = re.compile(r"\d+\.\d+\.\d+")
 
 def web_section(proj: dict) -> tuple[list[str], list[str]]:
     """The optional web: section (docs/technique-browser.md §16): web.driver says how the agent drives the browser
-    (mcp, the default, or cli) and web.cli_version pins the exact @playwright/cli of <workspace>/e2e."""
+    (mcp, the default, cli, or claude: the session's own browser) and web.cli_version pins the exact @playwright/cli of <workspace>/e2e."""
     web = proj.get("web")
     if web is None:
         return [], []
@@ -252,8 +252,8 @@ def web_section(proj: dict) -> tuple[list[str], list[str]]:
     if extra:
         warnings.append(f"web: unknown key(s) {extra} (known: ['cli_version', 'driver'])")
     driver = web.get("driver", "mcp")
-    if driver not in ("mcp", "cli"):
-        problems.append(f"web.driver {driver!r}: mcp (the default) or cli")
+    if driver not in ("mcp", "cli", "claude"):
+        problems.append(f"web.driver {driver!r}: mcp (the default), cli or claude")
     version = web.get("cli_version")
     if version is not None and not (isinstance(version, str) and CLI_VERSION.fullmatch(version)):
         problems.append(f"web.cli_version {version!r}: an exact version as a quoted text, e.g. \"0.1.25\" "

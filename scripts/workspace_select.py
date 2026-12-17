@@ -625,12 +625,16 @@ ROUTE_MODULES = {"accessibility": ("qa_audit",)}
 
 
 WEB_CLI_TOOLS = ("node", "playwright-cli")      # web.driver: cli (technique-browser.md §16) replaces the MCP
+# web.driver: claude (section 16.5): the browser tools of the Claude session itself, which no script can see
+WEB_DRIVER_TOOLS = {"cli": WEB_CLI_TOOLS, "claude": ()}
+WEB_DRIVER_WHY = {"cli": "web.driver: cli",
+                  "claude": "web.driver: claude, the session's own browser: confirm its tools are there, not checked here"}
 
 
 def route_tools(via: str, proj: dict) -> tuple[str, ...]:
-    """The tool lines a route needs: the web routes drive the browser with the CLI when project.yaml says so."""
-    if via in ("functional-web", "exploratory") and (proj.get("web") or {}).get("driver") == "cli":
-        return WEB_CLI_TOOLS
+    """The tool lines a route needs: on the web routes, those of the driver project.yaml names (web.driver)."""
+    if via in ("functional-web", "exploratory"):
+        return WEB_DRIVER_TOOLS.get((proj.get("web") or {}).get("driver"), ROUTE_TOOLS[via])
     return ROUTE_TOOLS.get(via, ())
 
 
@@ -656,8 +660,8 @@ def routes(spec, proj: dict, framework: str) -> list[dict]:
         if not procedure:
             continue
         why = "charters of a mobile project run on the app" if key != module else ""
-        if module in ("functional-web", "exploratory") and (proj.get("web") or {}).get("driver") == "cli":
-            why = "web.driver: cli"
+        if key in ("functional-web", "exploratory"):
+            why = WEB_DRIVER_WHY.get((proj.get("web") or {}).get("driver"), why)
         out.append({"module": module, "procedure": f"docs/{procedure}", "via": key, "why": why,
                     "exists": os.path.isfile(os.path.join(framework, "docs", *procedure.split("/")))})
     return out

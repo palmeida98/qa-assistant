@@ -2064,13 +2064,13 @@ in worktrees, configuration dropped in silence, a second workbook that stopped o
 | 22.3 Several workbooks | `workbook_config` and `without_sheets`; every declared workbook opened by `validate_project.py` | Done (17.12.2026) |
 | 22.4 Report | raw Maestro reports are not batches; `audit` works with every tracker | Done (17.12.2026) |
 | 22.5 Stale checkout | commits behind the upstream in the preflight and in `workspace_git.py status` | Done (17.12.2026) |
-| 22.6 Web route of Claude's browser | a `web.driver` value for it: today the preflight says Blocked when the round runs in that browser | Open, needs a decision |
+| 22.6 Web route of Claude's browser | `web.driver: claude`: the preflight asks for no MCP and says the session's tools are to be confirmed (`technique-browser.md` §16.5) | Done (17.12.2026) |
 
 ## Change log of this plan
 
 | Date | Change |
 |---|---|
-| 2026-12-17 | Phase 22 registered; 22.1–22.5 done with fictional fixtures, 22.6 open. |
+| 2026-12-17 | Phase 22 registered; 22.1–22.6 done with fictional fixtures. |
 | 2026-12-11 | 21.7: scenarios 22–27 run (24 runs, Sonnet ×3 and Opus ×1 each); routing and `/manage-bugs` review pass, §19 for specs and flows not yet exercised. |
 | 2026-12-10 | Phase 21 registered and 21.1–21.6 and 21.8 done from the audit of the skills; 21.7 (evals) written, not run. |
 | 2026-11-27 | 18.7 closed: CLI against MCP measured on the same flow (2.9 k against 16.3 k characters returned plus 22.3 k of schemas once; similar time); Phase 18 done. |
