@@ -5,6 +5,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions of th
 
 ## Unreleased
 
+### Changed (step 0 asks for plain commands, 2026-12-18)
+- Step 0 of the nine skills now begins with "One command per call, <qa> and `python` written out, no `;`, `&&`, `$VAR`, `$(...)`, `$?`":
+  in scenario 28 the agents wrote those forms before reading any rule and had them refused. Same text in `docs/skills-spec.md` §4
+  (`test_skills.py` compares it); a few redundant words were trimmed in six skills to stay within 800.
+
 ### Changed (an open case does not hold the batch, 2026-12-18)
 - `/playwright-tests` and `/maestro-tests` record a case whose expected text differs as a Question at once, in the same batch as the
   decided cases; `rules.md` §19 says so. Scenario 28, rounds 4 to 6: the runs stopped at the open case before the review and the record.

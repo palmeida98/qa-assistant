@@ -23,7 +23,7 @@ metadata:
    workspace its paths are used, and a check that cannot run leaves its cases Blocked, never assumed. Find <qa>:
    `printenv QA_ASSISTANT_ROOT`, else "root" in ~/.claude/skills/.qa-assistant-source.json, else ../../../qa-assistant
    from the workspace. `python` is what `python3 <qa>/scripts/qa_python.py`
-   prints. Write <qa> and `python` out, never as `$VAR` or `$(...)`:
+   prints. One command per call, <qa> and `python` written out, no `;`, `&&`, `$VAR`, `$(...)`, `$?`:
    python <qa>/scripts/workspace_select.py preflight --skill run-tests [<project id or name>] [--workspace <path>]
    Exit 0: go on. Other exits, `Route:`, `Next:`, `Ready:`: <qa>/docs/procedures/preflight.md. <qa> or the script
    missing, or exit 3: stop and show it. Documents: <qa>/docs/; the rules in
@@ -31,7 +31,7 @@ metadata:
    Commands of steps 1 and 3 to 6: procedures/run-tests-detail.md.
 1. What to run: a batch of batches/ (from /plan-tests), or cases the user names (a retest included). More than a named retest and no batch: /plan-tests first; under the same request to test
    the run follows the plan without asking to approve it again, unless the workspace's CLAUDE.md asks for that
-   approval (then wait, and say which rule). A case not in the library: /plan-tests. With quarantines: quarantine.py scope first and on every resume.
+   approval (then wait, saying which rule). A case not in the library: /plan-tests. With quarantines: quarantine.py scope first and on every resume.
 2. Route: the procedure of the preflight's `Route:` line for the module (run-mobile.md, run-web.md, run-api.md,
    run-accessibility.md). Tools `missing`: Blocked (environment), the rest goes on. One platform per batch.
 3. Before the first case: record mode, plan and progress. With `policy.approvals.run: per-platform`,
