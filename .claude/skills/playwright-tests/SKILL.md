@@ -44,7 +44,7 @@ metadata:
    spec), environment or tool (retry once, then Blocked), application bug (keep spec and evidence, never edit
    the application: /manage-bugs). Never loosen an assertion, add a skip or raise a
    timeout to hide a real difference. A test that passed only on retry is flaky.
-   New or changed specs, before any result: spec_guard.py, three runs, the fresh-context review (rules.md section 19).
+   After each edit, even with a case open: spec_guard.py, three runs; before any result, the fresh-context review (rules.md section 19).
 6. Record: mode `flows`, then one run_log.py add per case from the JUnit result (observed text, trace or capture as
    evidence, the run block with the environment and the build OBSERVED). The title's id must exist in the library.
    A reviewer's disagreement: Question. No bug is created here.

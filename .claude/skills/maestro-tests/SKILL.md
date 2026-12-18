@@ -44,8 +44,8 @@ metadata:
 5. Run: `run_mobile.py <ws> <flows or ids> --serial <device> --output runs/mobile_<date>_<nn>.json`.
 6. Failures, three rounds at most, each named before it is touched: flow bug (fix the flow), environment or tool (one
    retry, then Blocked), application (keep flow and evidence, /manage-bugs; never edit the app). Never loosen an
-   assertion or lengthen waits to reach green. A pass only on retry is flaky. New or changed flows, before any
-   result: spec_guard.py, three runs, the fresh-context review (rules.md section 19); a disagreement is a Question.
+   assertion or lengthen waits to reach green. A pass only on retry is flaky. After each flow edit, even with a case open:
+   spec_guard.py, three runs; before any result, the fresh-context review (rules.md section 19); a disagreement is a Question.
 7. Record: mode `flows`, then one run_log.py add per case from the report (observed message, evidence, the build
    OBSERVED). Never create or publish a bug here.
 8. End with /checkpoint and a summary: statuses, flaky, Blocked with the reason, Questions, flows changed, commands,

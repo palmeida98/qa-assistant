@@ -5,6 +5,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions of th
 
 ## Unreleased
 
+### Changed (guard and three runs first, 2026-12-18)
+- `/playwright-tests` and `/maestro-tests` run the guard and the three runs right after each edit, even when a case stays open for
+  a decision; `rules.md` §19 says so ("When"). Scenario 28, round 4: two runs stopped at the open case without them.
+
 ### Changed (rules.md, 2026-12-18)
 - `procedures/rules.md` §11 asks for plain commands in every step (no `$VAR`, `$(...)`, `;` or `&&` chains) and §4 says that a
   refused, failed or unrun check is never read as a result. Both come from the third and fourth rounds of scenario 28. No
