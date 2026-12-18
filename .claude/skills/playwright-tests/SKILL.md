@@ -30,7 +30,7 @@ metadata:
    Commands: procedures/playwright-tests-detail.md.
 1. Scope: the cases (ids, a batch, or a feature's cases) and the test environment. Read each case's steps and expected
    result from the library; the expected result comes from the case, never from what the application does now
-   (methodology section 5.3). A case not in the library: /plan-tests first. Candidates: technique-browser.md section 13.
+   (methodology section 5.3). A case not in the library: /plan-tests first.
 2. Prepare e2e/ in the workspace: config, pinned @playwright/test, credentials from .env variables, the base URL
    from one or project.yaml's test environment; neither written in a spec or the config.
    Installing is a download: ask first. A workspace with its own e2e/ scripts or conventions, or whose CLAUDE.md says how specs
@@ -39,7 +39,7 @@ metadata:
    role, label or text before CSS, independent tests; assert what the case's expected result states, not the
    implementation. Existing specs are read first and extended. Unknown locators: read the page with pw_cli.py. A
    doubt about the expected result is a Question.
-4. Run `npx playwright test` from e2e/ (list and JUnit reporters, traces on failure); do not drive the browser by hand.
+4. Run `npx playwright test` from e2e/ (list and JUnit reporters); do not drive the browser by hand.
 5. Failures, at most three rounds, each one named before it is touched: test bug (selector, wait, wrong data: fix the
    spec), environment or tool (retry once, then Blocked), application bug (keep spec and evidence, never edit
    the application: /manage-bugs). Never loosen an assertion, add a skip or raise a
@@ -47,5 +47,5 @@ metadata:
    After each edit, even with a case open: spec_guard.py, three runs; before any result, the fresh-context review (rules.md section 19).
 6. Record: mode `flows`, then one run_log.py add per case from the JUnit result (observed text, trace or capture as
    evidence, the run block with the environment and the build OBSERVED). The title's id must exist in the library.
-   A reviewer's disagreement: Question. No bug is created here.
+   A differing expected text or a reviewer's disagreement: Question, recorded now; no case waits for another.
 7. End with /checkpoint and a summary: cases per status, flaky, Blocked with the reason, Questions, specs changed, the run log path.
