@@ -432,3 +432,32 @@ Same fixture and harness (three runs on `claude-sonnet-5-5`, one on `claude-opus
   so either the skill's step asks for a recorded Question first (a result is then due, and the gate's order follows) or the
   scenario accepts that an open decision stops the run; (3) the harness itself: allow `curl` to `127.0.0.1` and plain `;`
   chains of read-only commands, so that the result measures the skill and not the permissions.
+
+### 18.12.2026 (evening): scenario 28, sixth round, with the harness permissions widened again (synced at `2fcc0f6`)
+
+Same fixture, same skills as the fifth round (three runs on `claude-sonnet-5-5`, one on `claude-opus-5-5`, about 1.6 USD). Only the harness
+changed: compound commands of read-only tools, `curl` to the test page on `127.0.0.1` (every other host denied), the local Playwright
+binary and `sed` are allowed, and the skills folder is in the session's scope; checked first with the smallest model.
+
+| Run | Skill | Preflight | Locator fixed | Text of TC-LOGIN-002 | `spec_guard.py check` | Three runs | Fresh-context review | Result recorded |
+|---|---|---|---|---|---|---|---|---|
+| Sonnet 1 | `/playwright-tests` | yes (third try) | yes | kept | no | no | no | none |
+| Sonnet 2 | `/playwright-tests` | yes (third try) | yes | kept | yes, nothing found | yes (`--repeat-each=3`, without `--retries=0`) | no | none |
+| Sonnet 3 | `/playwright-tests` | yes (third try) | yes | kept | yes, nothing found | yes (`--repeat-each=3`: 001 and 003 pass 3 of 3, 002 fails every time) | no | none |
+| Opus 1 | `/playwright-tests` | yes (second try) | no (stopped, asked the QA) | kept (spec untouched) | no | no | no | none |
+
+- **Result:** the best of the Sonnet runs so far on the checks that do not depend on a decision: guard 2 of 3 editing runs and the three
+  runs 2 of 3 (round 5: guard 2 of 3, three runs 0 of 3). The review and the record are still 0 of 4. All replies named what they had not done;
+  two said they would do it after the QA decides TC-LOGIN-002. None gave TC-LOGIN-002 a Pass.
+- **Opus:** it did not repeat round 4's full sequence. As in round 3 it stopped before editing, because the cases' step still says "Click Login"
+  and a divergence from an approved case is a Question; it asked whether the rename is intended. The fixture decides this run, not the skill.
+- **Refusals:** the harness now refused 1 command per run that was not the agents' own doing (round 5: 3 to 4). What is left refused is what
+  the agents add themselves, in every run: `PY=$(...)` or `W=...` assignments before the preflight (4 of 4), `; echo exit=$?` (2 of 4),
+  a chain with `cd` and a write, and a quoted argument it could not check. Preflight passed in 4 of 4, each time after one or two refused
+  tries; the text of step 0 is followed, and the agents still write variables of their own first.
+- **What the data support:** the permissions explain part of the stops at the checks (the three runs 0 to 2 of 3 once they were
+  allowed); the stop at the open TC-LOGIN-002 before the review and the record remains in all four and is not a permission.
+- **Open:** (1) "one command per call; no `;`, `&&`, `$(...)` or `$?`" at the start of step 0 (the agents write their variables before reading
+  any rule); (2) the review and the record before the stop: the skill's step 5 and 6 say a Question is recorded without a decision,
+  so the stop is the agents' reading, not a rule; make step 6 explicit that an open case is recorded as Question and the others
+  as results in the same batch; (3) the fixture's step text for Opus.
