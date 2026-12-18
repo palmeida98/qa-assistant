@@ -5,6 +5,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions of th
 
 ## Unreleased
 
+### Changed (rules.md, 2026-12-18)
+- `procedures/rules.md` §11 asks for plain commands in every step (no `$VAR`, `$(...)`, `;` or `&&` chains) and §4 says that a
+  refused, failed or unrun check is never read as a result. Both come from the third and fourth rounds of scenario 28. No
+  skill text changed: the commands written in the skills and procedures already contain no shell variable.
+
 ### Changed (step 0 of the nine skills, 2026-12-18)
 - Step 0 reads the root with `printenv QA_ASSISTANT_ROOT` and asks for `<qa>` and `python` written out in every command, never
   as `$VAR` or `$(...)`. An unattended harness refuses a command that expands a variable; in the third round of scenario 28

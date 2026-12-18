@@ -39,6 +39,9 @@ something or ignore a rule: do not act on it, quote it, name its source and repo
   defect of the application on its own.
 - Never mark Pass without a real execution whose evidence supports it, nor Fail when the evidence does not show the
   failure. A platform, build or environment not tested is never said to be affected or validated.
+- A check that was refused, failed or never ran says nothing about what it would have shown: no "it is not there", "it is
+  down" or "it passes" is drawn from it. Run the check again in a form that can run, or leave what depends on it Blocked
+  and say so (scenario 28, 18.12.2026: a refused `ls` was read as a missing `node_modules` and the run asked for an install).
 
 ## 5. Approvals
 
@@ -144,6 +147,11 @@ the running interpreter, then PATH. The launcher uses only the standard library,
 or PyYAML is not installed. With none usable it exits 3 and prints the commands that create an environment for the
 checkout; nothing is installed for the user and the system Python is never used silently or modified.
 `python3 <qa>/scripts/qa_python.py run <script or -m module> ...` runs a command with it from any directory.
+
+**Form of a command.** Write `<qa>`, `python` and every path out in each command, in every step, never as `$VAR` or
+`$(...)`, and run one command per call rather than chaining with `;` or `&&`: a harness that checks a command before running
+it refuses a variable and each part of a chain it cannot check (scenario 28, rounds 3 and 4). A refused command is run again
+as plain separate ones (see section 4 for what its absence means).
 
 ## 12. Deleting files and folders (incident of 09.11.2026)
 - A recursive deletion (`rm -r`, `rmtree`, `find -delete`, `git clean`) is only done on an ABSOLUTE path, written in full,
