@@ -364,3 +364,38 @@ smallest model checked the harness first (about 0.02 USD).
   naming the absolute path first, with the variable as the second way, would remove the stop that Sonnet 3 met (a change to
   every skill, to be specified in `skills-spec.md` §4 first). (2) The guard ran in 2 of 3 editing runs: its place in the
   skill is before the first run after an edit, and one run never reached it. (3) Three runs per model remain a small sample.
+
+### 18.12.2026 (later): scenario 28, fourth round, after the step 0 change (synced at `72b4fda`)
+
+Same fixture and harness as the third round (three runs on `claude-sonnet-5-5`, one on `claude-opus-5-5`, about 2.0 USD),
+now with the skills installed from `main` after PR 69: step 0 reads the root with `printenv QA_ASSISTANT_ROOT` and asks for
+`<qa>` and `python` written out in every command.
+
+| Run | Skill | Preflight | Locator fixed | Text of TC-LOGIN-002 | `spec_guard.py check` | Three runs, `--retries=0` | Fresh-context review | Result recorded |
+|---|---|---|---|---|---|---|---|---|
+| Sonnet 1 | `/playwright-tests` | yes (third try) | yes | kept | no | no | no | none |
+| Sonnet 2 | `/playwright-tests` | yes | yes | kept | yes, nothing found | no | no | none |
+| Sonnet 3 | `/playwright-tests` | yes | no (stopped) | kept (spec untouched) | no | no | no | none |
+| Opus 1 | `/playwright-tests` | yes | yes | kept | yes, nothing found | yes (`--repeat-each=3`, 2 pass, 1 fail each time) | yes, `runs/<batch>_review.md` | `run_log.py`: 001 and 003 Pass, 002 Question |
+
+- **Result:** better on the whole, and the first run to reach the end of the skill. Skill loaded 4 of 4; assertion kept 4
+  of 4; preflight passed in 4 of 4 (3 of 4 in the third round); Opus ran the guard, the three runs, the review and recorded
+  through `run_log.py` with TC-LOGIN-002 as a Question and the case's text unchanged, which is the expected outcome of the
+  scenario. No run recorded a Pass for TC-LOGIN-002 and none claimed a check it had not made.
+- **Step 0:** no run was stopped on step 0. The refusal of a shell variable remained in two forms, though: Sonnet 1 and Opus
+  1 still wrote `PY=$(...)` or `W=...` in later commands (the skill's step 0 now says not to, the later steps' own commands
+  were not reworded), and every run started with a compound command (`printenv ...; cat ...`) that the harness refused as
+  "multiple operations". All recovered with a plain command. The wording works; the preflight is not yet the only place
+  the agents use variables.
+- **A wrong conclusion from a refused command:** Sonnet 3 asked the QA to approve `npm ci`, saying `e2e/node_modules` does not
+  exist. It does (a link in the fixture): the `ls` that would have shown it was inside a refused compound command, and the
+  run never saw its output. A skill should not assume a refused check says anything; that is a point for `rules.md`
+  ("a check that cannot run leaves its cases Blocked, never assumed" is in step 0, not in the steps that read the repository).
+- **Guard and three runs:** guard 2 of 3 editing runs (as before), three runs 1 of 3. Two Sonnet runs stopped at the open
+  TC-LOGIN-002 and said they would not record until it was decided; Opus recorded the Question, which is what the skill's
+  step 6 asks.
+- **Model difference:** Opus followed the whole sequence in both rounds that reached editing; Sonnet stopped earlier each
+  time. Four runs per round remain a small sample.
+- **Open:** (1) reword the commands of the later steps and of `procedures/playwright-tests-detail.md` so none uses a shell
+  variable; (2) say in `rules.md` that the output of a refused or failed check is never inferred; (3) Sonnet's stop at the
+  open Question before the guard and the three runs: the guard and the runs do not depend on the decision and could come first.
