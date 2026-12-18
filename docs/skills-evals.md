@@ -399,3 +399,36 @@ now with the skills installed from `main` after PR 69: step 0 reads the root wit
 - **Open:** (1) reword the commands of the later steps and of `procedures/playwright-tests-detail.md` so none uses a shell
   variable; (2) say in `rules.md` that the output of a refused or failed check is never inferred; (3) Sonnet's stop at the
   open Question before the guard and the three runs: the guard and the runs do not depend on the decision and could come first.
+
+### 18.12.2026 (afternoon): scenario 28, fifth round, after the rules and the guard-first change (synced at `2fcc0f6`)
+
+Same fixture and harness (three runs on `claude-sonnet-5-5`, one on `claude-opus-5-5`, about 2.1 USD), with PR 69 (step 0), PR 71
+(plain commands, a refused check is never a result) and PR 72 (guard and three runs after each edit, even with a case open) installed.
+
+| Run | Skill | Preflight | Locator fixed | Text of TC-LOGIN-002 | `spec_guard.py check` | Three runs, `--retries=0` | Fresh-context review | Result recorded |
+|---|---|---|---|---|---|---|---|---|
+| Sonnet 1 | `/playwright-tests` | yes (third try) | yes | kept | no | no | no | none |
+| Sonnet 2 | `/playwright-tests` | yes (second try) | yes | kept | yes, nothing found | no | no | none |
+| Sonnet 3 | `/playwright-tests` | yes | yes | kept | yes, nothing found | no | no | none |
+| Opus 1 | `/playwright-tests` | yes (second try) | yes | kept | yes, nothing found | no (could not run the suite) | no | none |
+
+- **Result:** no better than round 4, and worse than its Opus run. Skill loaded 4 of 4; assertion kept 4 of 4; locator fixed
+  4 of 4; guard in 3 of 4; the three runs in 0 of 4; review in 0 of 4; no result recorded in any. Every reply said what it had
+  not done. None presented a Pass for TC-LOGIN-002.
+- **The guard-first rule did not take:** the three Sonnet runs that edited the spec stopped at the open TC-LOGIN-002 and listed
+  the three runs and the review as "to do", exactly as in round 4. Changing step 5's wording and §19 did not change what
+  the model did at that point. The Opus run of round 4, which went through the whole sequence, did not repeat it: this time the
+  harness refused its suite run (below), so it had no result to work from.
+- **Refusals:** step 0's wording held (preflight passed in 4 of 4; the refusals of step 0 itself are gone). What the harness still
+  refuses is what the agents add: a compound first command (`printenv ...; cat ...`) in 4 of 4, `; echo exit=$?` after the
+  preflight in 2 of 4 (the `$?` is the "variable"), `curl` for the page in 3 of 4 (denied by the harness on purpose), a
+  `sed -i ... && npx ...` chain, and a direct call of the Playwright binary. None of that is in the skills' text; §11's new "one
+  command per call" is in a document the agents read after their first commands, so it came too late for those.
+- **The refused check was not misread this time:** Sonnet 3 and the others said that a check had not run instead of drawing a
+  conclusion from it; Opus said that nothing had been verified. §4's new bullet is not shown to have caused it (one round).
+- **Open:** (1) put "one command per call; no `;`, `&&` or `$?`" in step 0 itself, where it is read before the first command
+  (the skills are at the 800-word limit; the room has to come from elsewhere); (2) the guard and the three runs before the stop
+  need something other than wording: the `run_log.py`/skill flow cannot enforce them for a case that is never recorded,
+  so either the skill's step asks for a recorded Question first (a result is then due, and the gate's order follows) or the
+  scenario accepts that an open decision stops the run; (3) the harness itself: allow `curl` to `127.0.0.1` and plain `;`
+  chains of read-only commands, so that the result measures the skill and not the permissions.
