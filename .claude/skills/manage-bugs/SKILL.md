@@ -21,7 +21,7 @@ metadata:
    workspace its paths are used, and a check that cannot run leaves its cases Blocked, never assumed. Find <qa>:
    `printenv QA_ASSISTANT_ROOT`, else "root" in ~/.claude/skills/.qa-assistant-source.json, else ../../../qa-assistant
    from the workspace. `python` is what `python3 <qa>/scripts/qa_python.py`
-   prints. Write <qa> and `python` out, never as `$VAR` or `$(...)`:
+   prints. One command per call, <qa> and `python` written out, no `;`, `&&`, `$VAR`, `$(...)`, `$?`:
    python <qa>/scripts/workspace_select.py preflight --skill manage-bugs [<project id or name>] [--workspace <path>]
    Exit 0: go on. Other exits, `Route:`, `Next:`, `Ready:`: <qa>/docs/procedures/preflight.md. <qa> or the script
    missing, or exit 3: stop and show it. Documents: <qa>/docs/; the rules in
@@ -35,7 +35,7 @@ metadata:
    devices or browsers, OS, builds, steps, result and evidence of each. A relevant difference:
    separate bugs, related when a link is known. A link not shown stays uncertain and is said so. A platform not tested
    is never named as affected or validated. A defect that reproduces needs no root cause: say when unknown. The
-   same defect already open on the other platform: propose a comment on that bug, not a new one (rules.md section 8).
+   same defect already open on the other platform: propose a comment on that bug, not a new one.
 5. Write the batch review in runs/<batch>_bugs_review.md: per item the proposal in the project's bug format. Before
    presenting it, the fresh-context review of rules.md section 19 checks each duplicate, not-a-bug and grouping
    decision against the evidence alone; a disagreement is shown beside the item. Present all items together and wait.
@@ -45,6 +45,6 @@ metadata:
    python <qa>/scripts/run_log.py <workspace> attach <batch> <case> --new-defect <draft.json>
    or --bug <id> for an existing one; a failure not yet in the run log: run_log.py add, with --new-defect or --bug.
    It reaches the workbook or the tracker at /checkpoint, after that batch's dry run.
-7. Publishing outside /checkpoint (a bug, a comment): only when the user asks for that item; show the
+7. Publishing outside /checkpoint (a bug, comment): only when the user asks for that item; show the
    exact text first; with a PBI record, record the key with pbi_state.py published, which refuses a second publication of
    the same draft. Then verify it (procedures/bugs.md, "Verify after publishing"). Creation through the write guard: procedures/manage-bugs-detail.md.

@@ -22,17 +22,17 @@ metadata:
    workspace its paths are used, and a check that cannot run leaves its cases Blocked, never assumed. Find <qa>:
    `printenv QA_ASSISTANT_ROOT`, else "root" in ~/.claude/skills/.qa-assistant-source.json, else ../../../qa-assistant
    from the workspace. `python` is what `python3 <qa>/scripts/qa_python.py`
-   prints. Write <qa> and `python` out, never as `$VAR` or `$(...)`:
+   prints. One command per call, <qa> and `python` written out, no `;`, `&&`, `$VAR`, `$(...)`, `$?`:
    python <qa>/scripts/workspace_select.py preflight --skill checkpoint [<project id or name>] [--workspace <path>]
    Exit 0: go on. Other exits, `Route:`, `Next:`, `Ready:`: <qa>/docs/procedures/preflight.md. <qa> or the script
    missing, or exit 3: stop and show it. Documents: <qa>/docs/; the rules in
    <qa>/docs/procedures/rules.md apply to every step below.
-1. Save every result of the session not yet in a run log with run_log.py (apply.md steps 1 to 3; attach for evidence or a bug). Never write to history/. A Question stays Question until the user answers it; then run_log.py resolve (apply.md, "Resolving a Question"), which is not applying and never replaces an
+1. Save every result of the session not yet in a run log with run_log.py (apply.md steps 1 to 3; attach for evidence or a bug). Never write history/. A Question stays Question until the user answers it; then run_log.py resolve (apply.md, "Resolving a Question"), which is not applying and never replaces an
    approval the project's rules ask for. Steps 1 to 4 need none.
 2. Validate (read only): python <qa>/scripts/qa_report.py <workspace> audit --since <date of the session>
    Evidence must exist; a batch with a problem is not applied; context.md must not contradict the records.
 3. Update context.md (methodology.md section 12.2; apply.md steps 4 to 5a), localised edits: resume point (per
-   platform, with the build), decisions, blockers, open questions, pending items with their dates (a past time is
+   platform), decisions, blockers, open questions, pending items with their dates (a past time is
    history, never rewritten as a schedule). A decision is never dropped: compact_context.py archives it word for word.
 4. List what is recorded locally and what is pending: batches not applied, bugs to review or publish, comments not
    published, files not committed, commits not pushed (python <qa>/scripts/workspace_git.py <workspace> status).

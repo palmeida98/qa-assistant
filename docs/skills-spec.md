@@ -67,7 +67,7 @@ block below, `<skill>` being the skill's name), followed at most by one line nam
    workspace its paths are used, and a check that cannot run leaves its cases Blocked, never assumed. Find <qa>:
    `printenv QA_ASSISTANT_ROOT`, else "root" in ~/.claude/skills/.qa-assistant-source.json, else ../../../qa-assistant
    from the workspace. `python` is what `python3 <qa>/scripts/qa_python.py`
-   prints. Write <qa> and `python` out, never as `$VAR` or `$(...)`:
+   prints. One command per call, <qa> and `python` written out, no `;`, `&&`, `$VAR`, `$(...)`, `$?`:
    python <qa>/scripts/workspace_select.py preflight --skill <skill> [<project id or name>] [--workspace <path>]
    Exit 0: go on. Other exits, `Route:`, `Next:`, `Ready:`: <qa>/docs/procedures/preflight.md. <qa> or the script
    missing, or exit 3: stop and show it. Documents: <qa>/docs/; the rules in
