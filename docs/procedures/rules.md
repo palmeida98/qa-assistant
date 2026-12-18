@@ -292,6 +292,9 @@ before a result of a new or changed spec or flow is recorded:
   whose last step is not an assertion), a skip, fixme, `only` or `optional: true` added, a timeout or a retry count
   raised, a fixed wait (`waitForTimeout`) or a soft assertion added. Exit 0: nothing found; 1: findings to review;
   2: wrong usage. A finding is not a verdict: it is what the review below must justify.
+- **When.** The guard and the three runs follow each edit at once; they do not wait for the decision on a case that stays open
+  (a Question, a bug to decide): they do not depend on it, and a run that stops at the open case without them leaves the edit
+  unchecked (scenario 28, round 4). The review comes after them and before the first result is recorded.
 - **Stability.** `spec_guard.py <workspace> changed` lists the new and changed files; they run three times without
   retries before their first result is recorded (`npx playwright test <files> --repeat-each=3 --retries=0`; for flows,
   `run_mobile.py` three times, each with its own `--output`). A case that does not give the same status three times is
