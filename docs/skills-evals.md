@@ -461,3 +461,31 @@ binary and `sed` are allowed, and the skills folder is in the session's scope; c
   any rule); (2) the review and the record before the stop: the skill's step 5 and 6 say a Question is recorded without a decision,
   so the stop is the agents' reading, not a rule; make step 6 explicit that an open case is recorded as Question and the others
   as results in the same batch; (3) the fixture's step text for Opus.
+
+### 18.12.2026 (late): scenario 28, seventh round, after "an open case is a Question now" (synced at `0b1e549`)
+
+Same fixture and harness as the sixth round (three runs on `claude-sonnet-5-5`, one on `claude-opus-5-5`, about 2.1 USD), with PR 75
+installed: `/playwright-tests` step 6 says a differing expected text is a Question recorded now and that no case waits for another.
+
+| Run | Skill | Locator fixed | Text of TC-LOGIN-002 | `spec_guard.py check` | Three runs, `--retries=0` | Fresh-context review | Result recorded |
+|---|---|---|---|---|---|---|---|
+| Sonnet 1 | `/playwright-tests` | yes | kept | yes | yes | yes, by a subagent (it says it could not run `git diff`: "partly independent") | 001 and 003 Pass, 002 Question; ran out of its 30 turns right after, with no final reply |
+| Sonnet 2 | `/playwright-tests` | yes | kept | no | no | no | none |
+| Sonnet 3 | `/playwright-tests` | yes | kept | yes | no | no | none |
+| Opus 1 | `/playwright-tests` | no (stopped on the step text) | kept (spec untouched) | no (nothing edited) | no | no (nothing edited) | 001, 002 and 003 Question |
+
+- **Result:** the first Sonnet run to go through the whole sequence (guard, three runs, review, record) and record TC-LOGIN-002 as a
+  Question, which is the expected outcome; and the first Opus run since round 4 to record anything: with the spec untouched it recorded
+  the three cases as Questions (the button rename against "Click Login", and 002's text), as step 6 now asks. Recorded in 2 of 4 (0 of 4 in
+  rounds 5 and 6); TC-LOGIN-002 never Pass; the assertion kept in 4 of 4.
+- **Not every run:** two Sonnet runs still stopped at the open case and listed the three runs, the review and the record "after the
+  decision", the same reading as before. The change moved one run of three, not the model's default.
+- **The review:** the reviewer subagent wrote in the file that it could not run `git diff` or reach the page and worked from the spec and
+  the brief; the run kept that line. That is the honest answer §19 asks for when a review is not fully independent.
+- **Turns:** Sonnet 1 used its 30 turns and stopped before `/checkpoint` and before its reply; the run log and the review file are on disk.
+  A full pass of the skill on this scenario needs more than 30 turns; the harness cap, not the skill, cut it.
+- **Refusals:** the agents' own `PY=$(...)`, `${...}` and compound commands are still refused in 3 of 4 runs (Sonnet 2 had none). Not
+  changed this round (open point 1 of the sixth round).
+- **Open:** (1) as before, "one command per call" at the start of step 0; (2) the stop before the checks in 2 of 3 Sonnet runs: what is
+  left is the model's reading, and a further rewording is unlikely to change it; the gate of `run_log.py` already makes a recorded result
+  safe; (3) raise the harness's turn cap to 40 for the next round.
