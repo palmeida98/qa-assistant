@@ -47,6 +47,6 @@ metadata:
    assertion or lengthen waits to reach green. A pass only on retry is flaky. After each flow edit, even with a case open:
    spec_guard.py, three runs; before any result, the fresh-context review (rules.md section 19); a disagreement is a Question.
 7. Record: mode `flows`, then one run_log.py add per case from the report (observed message, evidence, the build
-   OBSERVED). Never create or publish a bug here.
+   OBSERVED). A differing expected message or a reviewer's disagreement: Question, recorded now; no case waits for another. Never create or publish a bug here.
 8. End with /checkpoint and a summary: statuses, flaky, Blocked with the reason, Questions, flows changed, commands,
    the run log path.

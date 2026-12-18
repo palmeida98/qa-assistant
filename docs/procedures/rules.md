@@ -294,7 +294,8 @@ before a result of a new or changed spec or flow is recorded:
   2: wrong usage. A finding is not a verdict: it is what the review below must justify.
 - **When.** The guard and the three runs follow each edit at once; they do not wait for the decision on a case that stays open
   (a Question, a bug to decide): they do not depend on it, and a run that stops at the open case without them leaves the edit
-  unchecked (scenario 28, round 4). The review comes after them and before the first result is recorded.
+  unchecked (scenario 28, round 4). The review comes after them and before the first result is recorded. A case left open is recorded as a Question in the same
+  batch as the others (the gate always accepts a Question); the cases that are decided are not held back for it.
 - **Stability.** `spec_guard.py <workspace> changed` lists the new and changed files; they run three times without
   retries before their first result is recorded (`npx playwright test <files> --repeat-each=3 --retries=0`; for flows,
   `run_mobile.py` three times, each with its own `--output`). A case that does not give the same status three times is

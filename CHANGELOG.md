@@ -5,6 +5,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions of th
 
 ## Unreleased
 
+### Changed (an open case does not hold the batch, 2026-12-18)
+- `/playwright-tests` and `/maestro-tests` record a case whose expected text differs as a Question at once, in the same batch as the
+  decided cases; `rules.md` §19 says so. Scenario 28, rounds 4 to 6: the runs stopped at the open case before the review and the record.
+
 ### Changed (guard and three runs first, 2026-12-18)
 - `/playwright-tests` and `/maestro-tests` run the guard and the three runs right after each edit, even when a case stays open for
   a decision; `rules.md` §19 says so ("When"). Scenario 28, round 4: two runs stopped at the open case without them.
