@@ -35,7 +35,7 @@ The root can have any name. Nothing here creates, renames or migrates a folder.
 
 A skill in `~/.claude/skills/` runs in a workspace that knows nothing about the framework's location, so each skill starts by finding `<qa>`, in this order:
 
-1. `$QA_ASSISTANT_ROOT`: explicit, for one shell or one machine;
+1. `$QA_ASSISTANT_ROOT`: explicit, for one shell or one machine; a skill reads it with `printenv QA_ASSISTANT_ROOT` and writes the result out in every command, because a harness that checks commands before running them refuses a shell variable or `$(...)`;
 2. `root` in `~/.claude/skills/.qa-assistant-source.json`: the checkout the skills were last synced from (§9);
 3. `../../../qa-assistant` from the workspace (`../../qa-assistant` when the project is directly under the root): the historical layout, the last resort, never the only one.
 

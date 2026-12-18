@@ -20,11 +20,12 @@ metadata:
 
 0. Preflight (read only), once per skill and workspace in a session; under a launcher that already validated the
    workspace its paths are used, and a check that cannot run leaves its cases Blocked, never assumed. Find <qa>:
-   $QA_ASSISTANT_ROOT, else "root" in ~/.claude/skills/.qa-assistant-source.json, else ../../../qa-assistant from the
-   workspace (other layouts: procedures/preflight.md). `python` is what `python3 <qa>/scripts/qa_python.py` prints:
+   `printenv QA_ASSISTANT_ROOT`, else "root" in ~/.claude/skills/.qa-assistant-source.json, else ../../../qa-assistant
+   from the workspace. `python` is what `python3 <qa>/scripts/qa_python.py`
+   prints. Write <qa> and `python` out, never as `$VAR` or `$(...)`:
    python <qa>/scripts/workspace_select.py preflight --skill playwright-tests [<project id or name>] [--workspace <path>]
    Exit 0: go on. Other exits, `Route:`, `Next:`, `Ready:`: <qa>/docs/procedures/preflight.md. <qa> or the script
-   missing, or exit 3: stop and show it. Documents are in <qa>/docs/; the rules of
+   missing, or exit 3: stop and show it. Documents: <qa>/docs/; the rules in
    <qa>/docs/procedures/rules.md apply to every step below.
    Commands: procedures/playwright-tests-detail.md.
 1. Scope: the cases (ids, a batch, or a feature's cases) and the test environment. Read each case's steps and expected
@@ -32,7 +33,7 @@ metadata:
    (methodology section 5.3). A case not in the library: /plan-tests first. Candidates: technique-browser.md section 13.
 2. Prepare e2e/ in the workspace: config, pinned @playwright/test, credentials from .env variables, the base URL
    from one or project.yaml's test environment; neither written in a spec or the config.
-   The URL must be a test environment of project.yaml. Installing is a download: ask first. A workspace with its own e2e/ scripts or conventions, or whose CLAUDE.md says how specs
+   Installing is a download: ask first. A workspace with its own e2e/ scripts or conventions, or whose CLAUDE.md says how specs
    run, keeps them: follow those, and stop where they conflict with these steps.
 3. Author: one spec file per feature, one test per case, the case id first in the title (`TC-… · title`), locators by
    role, label or text before CSS, independent tests; assert what the case's expected result states, not the

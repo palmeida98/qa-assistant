@@ -18,11 +18,12 @@ metadata:
 
 0. Preflight (read only), once per skill and workspace in a session; under a launcher that already validated the
    workspace its paths are used, and a check that cannot run leaves its cases Blocked, never assumed. Find <qa>:
-   $QA_ASSISTANT_ROOT, else "root" in ~/.claude/skills/.qa-assistant-source.json, else ../../../qa-assistant from the
-   workspace (other layouts: procedures/preflight.md). `python` is what `python3 <qa>/scripts/qa_python.py` prints:
+   `printenv QA_ASSISTANT_ROOT`, else "root" in ~/.claude/skills/.qa-assistant-source.json, else ../../../qa-assistant
+   from the workspace. `python` is what `python3 <qa>/scripts/qa_python.py`
+   prints. Write <qa> and `python` out, never as `$VAR` or `$(...)`:
    python <qa>/scripts/workspace_select.py preflight --skill qa-report [<project id or name>] [--workspace <path>]
    Exit 0: go on. Other exits, `Route:`, `Next:`, `Ready:`: <qa>/docs/procedures/preflight.md. <qa> or the script
-   missing, or exit 3: stop and show it. Documents are in <qa>/docs/; the rules of
+   missing, or exit 3: stop and show it. Documents: <qa>/docs/; the rules in
    <qa>/docs/procedures/rules.md apply to every step below.
 1. Fix and say the scope (batches, date, platform, PBI, plan). Then audit and count, from <qa>:
    python <qa>/scripts/qa_report.py <workspace> audit [--batch <b> ...] [--since <date>]

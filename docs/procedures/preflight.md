@@ -31,4 +31,4 @@ A run started by a launcher that already validated the workspace (the prompt of 
 
 ## Finding `<qa>`
 
-`$QA_ASSISTANT_ROOT`, else `"root"` in `~/.claude/skills/.qa-assistant-source.json`, else `../../../qa-assistant` from the workspace (`../../qa-assistant` when the project is directly under the root; in the demo, `../..`). `python` in every command is the interpreter that `python3 <qa>/scripts/qa_python.py` prints.
+`printenv QA_ASSISTANT_ROOT` (a plain command: a shell variable such as `$QA_ASSISTANT_ROOT` is refused by a harness that checks commands before running them), else `"root"` in `~/.claude/skills/.qa-assistant-source.json`, else `../../../qa-assistant` from the workspace (`../../qa-assistant` when the project is directly under the root; in the demo, `../..`). `python` in every command is the interpreter that `python3 <qa>/scripts/qa_python.py` prints. Both are written out in full in every command, never as `$QA`, `$PY` or `$(...)`: an unattended run (scenario 28, 18.12.2026) was refused those and stopped looking for `<qa>` in one of four runs.

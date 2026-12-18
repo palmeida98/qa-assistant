@@ -19,11 +19,12 @@ metadata:
 
 0. Preflight (read only), once per skill and workspace in a session; under a launcher that already validated the
    workspace its paths are used, and a check that cannot run leaves its cases Blocked, never assumed. Find <qa>:
-   $QA_ASSISTANT_ROOT, else "root" in ~/.claude/skills/.qa-assistant-source.json, else ../../../qa-assistant from the
-   workspace (other layouts: procedures/preflight.md). `python` is what `python3 <qa>/scripts/qa_python.py` prints:
+   `printenv QA_ASSISTANT_ROOT`, else "root" in ~/.claude/skills/.qa-assistant-source.json, else ../../../qa-assistant
+   from the workspace. `python` is what `python3 <qa>/scripts/qa_python.py`
+   prints. Write <qa> and `python` out, never as `$VAR` or `$(...)`:
    python <qa>/scripts/workspace_select.py preflight --skill manage-bugs [<project id or name>] [--workspace <path>]
    Exit 0: go on. Other exits, `Route:`, `Next:`, `Ready:`: <qa>/docs/procedures/preflight.md. <qa> or the script
-   missing, or exit 3: stop and show it. Documents are in <qa>/docs/; the rules of
+   missing, or exit 3: stop and show it. Documents: <qa>/docs/; the rules in
    <qa>/docs/procedures/rules.md apply to every step below.
 1. Collect the batch's failures (run log) and evidence; procedures/bugs.md gives the search, format and run log fields.
 2. Investigate each: criteria in procedures/manage-bugs-detail.md.
@@ -44,6 +45,6 @@ metadata:
    python <qa>/scripts/run_log.py <workspace> attach <batch> <case> --new-defect <draft.json>
    or --bug <id> for an existing one; a failure not yet in the run log: run_log.py add, with --new-defect or --bug.
    It reaches the workbook or the tracker at /checkpoint, after that batch's dry run.
-7. Publishing outside /checkpoint (a bug the user creates, a comment): only when the user asks for that item; show the
+7. Publishing outside /checkpoint (a bug, a comment): only when the user asks for that item; show the
    exact text first; with a PBI record, record the key with pbi_state.py published, which refuses a second publication of
-   the same draft. Then reopen the bug and verify it (procedures/bugs.md, "Verify after publishing"). Creation through the write guard: procedures/manage-bugs-detail.md.
+   the same draft. Then verify it (procedures/bugs.md, "Verify after publishing"). Creation through the write guard: procedures/manage-bugs-detail.md.

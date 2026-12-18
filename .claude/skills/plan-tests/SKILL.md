@@ -20,19 +20,20 @@ metadata:
 
 0. Preflight (read only), once per skill and workspace in a session; under a launcher that already validated the
    workspace its paths are used, and a check that cannot run leaves its cases Blocked, never assumed. Find <qa>:
-   $QA_ASSISTANT_ROOT, else "root" in ~/.claude/skills/.qa-assistant-source.json, else ../../../qa-assistant from the
-   workspace (other layouts: procedures/preflight.md). `python` is what `python3 <qa>/scripts/qa_python.py` prints:
+   `printenv QA_ASSISTANT_ROOT`, else "root" in ~/.claude/skills/.qa-assistant-source.json, else ../../../qa-assistant
+   from the workspace. `python` is what `python3 <qa>/scripts/qa_python.py`
+   prints. Write <qa> and `python` out, never as `$VAR` or `$(...)`:
    python <qa>/scripts/workspace_select.py preflight --skill plan-tests [<project id or name>] [--workspace <path>]
    Exit 0: go on. Other exits, `Route:`, `Next:`, `Ready:`: <qa>/docs/procedures/preflight.md. <qa> or the script
-   missing, or exit 3: stop and show it. Documents are in <qa>/docs/; the rules of
+   missing, or exit 3: stop and show it. Documents: <qa>/docs/; the rules in
    <qa>/docs/procedures/rules.md apply to every step below.
 1. Start from the newest source (memory/checks/<id>.analysis.md, analysis/<feature>_*.md) or the cases named; say which and its date. Newer source: propose /analyze-ticket first.
 2. Existing cases first. Read the library without saving (adapter, or tracker/cases.json refreshed with import-cases); match by ticket link, area, feature, title and the workspace's mapping. Classify: reuse, update, or obsolete. Uncertain: ask.
-3. Keep apart: confirmed requirements (source, date), assumptions, coverage suggestions (heuristics.md). An ambiguity that changes an expected result is a question; the case waits. `spec source` line: procedures/plan-tests-detail.md section 1.
-4. Coverage matrix by risk: requirement or criterion -> cases (existing or new) -> platforms in scope, with priority, negative, boundary, concurrency, interruption and regression cases (procedures/plan-tests-detail.md section 5). Say what stays uncovered and the residual risk. Widening on a relevant sign: section 2 there.
+3. Keep apart: confirmed requirements (source, date), assumptions, coverage suggestions (heuristics.md). An ambiguity that changes an expected result is a question: the case waits. `spec source` line: procedures/plan-tests-detail.md section 1.
+4. Coverage matrix by risk: requirement or criterion -> cases (existing or new) -> platforms in scope, with priority, negative, boundary, concurrency, interruption and regression cases (procedures/plan-tests-detail.md section 5). Say what stays uncovered and residual risk. Widening on a relevant sign: section 2.
 5. New cases: <qa>/docs/procedures/planning.md section B (approval before they enter the library; ids from the adapter's dry run only).
-6. Batches: procedures/planning.md section C. One platform and build per batch; cases planned = cases selected. Quarantines: procedures/quarantine.md section 3 and procedures/plan-tests-detail.md section 3; no case left out without the QA's choice.
+6. Batches: procedures/planning.md section C. One platform and build per batch; cases planned = cases selected. Quarantines: procedures/quarantine.md section 3, plan-tests-detail.md section 3; no case left out without the QA's choice.
 7. Save the analysis in analysis/ (procedures/planning.md section A, new file per version) and present it. Then, by request (rules.md sections 5 and 8):
-   - a request to test within its scope, with no confirmation asked by the workspace's CLAUDE.md: write batches/<name>.yaml and go on with /run-tests, without asking to approve the same plan again. Cases awaiting library approval wait; the others run;
-   - a request to plan only, a plan that widens the scope, or a workspace whose rules ask for a confirmation: STOP. batches/<name>.yaml is written after the user confirms; /run-tests starts with the approval those rules name. Name the rule;
+   - a request to test within its scope, with no confirmation asked by the workspace's CLAUDE.md: write batches/<name>.yaml and go on with /run-tests, without asking to approve the same plan again. Cases awaiting library approval wait, the others run;
+   - a request to plan only, a plan that widens the scope, or a workspace whose rules ask for a confirmation: STOP. batches/<name>.yaml is written after the user confirms; /run-tests starts with the approval those rules name. Name it;
    - with `policy.approvals.plan: required`, whatever the request: procedures/approvals.md section 5, procedures/plan-tests-detail.md section 4. The QA's explicit message comes first (STOP after the review); it approves the coverage only, never a run.

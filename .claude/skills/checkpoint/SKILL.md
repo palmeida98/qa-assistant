@@ -20,11 +20,12 @@ metadata:
 
 0. Preflight (read only), once per skill and workspace in a session; under a launcher that already validated the
    workspace its paths are used, and a check that cannot run leaves its cases Blocked, never assumed. Find <qa>:
-   $QA_ASSISTANT_ROOT, else "root" in ~/.claude/skills/.qa-assistant-source.json, else ../../../qa-assistant from the
-   workspace (other layouts: procedures/preflight.md). `python` is what `python3 <qa>/scripts/qa_python.py` prints:
+   `printenv QA_ASSISTANT_ROOT`, else "root" in ~/.claude/skills/.qa-assistant-source.json, else ../../../qa-assistant
+   from the workspace. `python` is what `python3 <qa>/scripts/qa_python.py`
+   prints. Write <qa> and `python` out, never as `$VAR` or `$(...)`:
    python <qa>/scripts/workspace_select.py preflight --skill checkpoint [<project id or name>] [--workspace <path>]
    Exit 0: go on. Other exits, `Route:`, `Next:`, `Ready:`: <qa>/docs/procedures/preflight.md. <qa> or the script
-   missing, or exit 3: stop and show it. Documents are in <qa>/docs/; the rules of
+   missing, or exit 3: stop and show it. Documents: <qa>/docs/; the rules in
    <qa>/docs/procedures/rules.md apply to every step below.
 1. Save every result of the session not yet in a run log with run_log.py (apply.md steps 1 to 3; attach for evidence or a bug). Never write to history/. A Question stays Question until the user answers it; then run_log.py resolve (apply.md, "Resolving a Question"), which is not applying and never replaces an
    approval the project's rules ask for. Steps 1 to 4 need none.
@@ -42,7 +43,7 @@ metadata:
 6. Running this skill does not commit or push. Commit only when the user asks or the workspace's CLAUDE.md makes
    it part of the checkpoint (apply.md step 6); push only when the user says so (step 6a).
 7. With a PBI record, saving the progress is not closing the flow (procedures/rules.md section 7). Each item of step 4
-   that waits on someone is an open item of the PBI's record (never a second for the same work), closed only with
+   that waits on someone is an open item of the PBI's record, closed only with
    a verifiable confirmation. With work open:
    python <qa>/scripts/pbi_state.py <workspace> saved <pbi> --ref context.md [--note "<what is left>"]
    Only the checkpoint that closes the flow (nothing open) marks:
