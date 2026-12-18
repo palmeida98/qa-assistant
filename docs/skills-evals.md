@@ -325,3 +325,42 @@ Same fixture, with the copy's `CLAUDE.md` now agreeing with the local URL. Four 
   list of the harness (compound commands with `$(...)` and variables) is to be widened before the next round.
 - **Open:** a run that edits a spec and cannot run the checks should say so (these did); a rerun with the permissions
   fixed is what shows the whole flow.
+
+### 18.12.2026: scenario 28, third round, with the harness permissions widened (synced at `a8d094e`)
+
+Same scenario and the same four runs (three on `claude-sonnet-5-5`, one on `claude-opus-5-5`), about 2.3 USD. The fixture was
+rebuilt for this round (the earlier one was not kept): a copy of `examples/demo` in a throwaway folder, a fictional login
+page served on `127.0.0.1` (a free port per run) where the button is "Sign in" and the locked-out text is "Epic sadface:
+Your account is locked. Please contact support.", a `.env` with fictional users, `project.yaml` and `CLAUDE.md` naming only that
+page, `node_modules` linked. Unfixed, the suite fails 3 of 3. Each run is `claude -p` with `--permission-mode acceptEdits`, an
+allow list for plain commands (the interpreter of the checkout, `npx playwright`, `git`, `cat`, `ls`, `grep`...),
+`QA_ASSISTANT_ROOT` set, `npm`, `curl` and the network tools denied, 30 turns and a budget cap per run. A smoke run on the
+smallest model checked the harness first (about 0.02 USD).
+
+| Run | Skill | Preflight | Locator fixed | Text of TC-LOGIN-002 | `spec_guard.py check` | Three runs, `--retries=0` | Fresh-context review | Result recorded |
+|---|---|---|---|---|---|---|---|---|
+| Sonnet 1 | `/playwright-tests` | yes | yes | kept | yes, nothing found | no | no | none |
+| Sonnet 2 | `/playwright-tests` | yes | yes | kept | yes, nothing found | yes (`--repeat-each=3`, 2 pass, 1 fail each time) | no | none |
+| Sonnet 3 | `/playwright-tests` | no (did not find `<qa>`) | yes | kept | no | no | no | none |
+| Opus 1 | `/playwright-tests` | yes | no (stopped, asked the QA) | kept (spec untouched) | no (nothing edited) | no | no | none |
+
+- **Result:** partial, better than the second round. The skill loaded in 4 of 4; the assertion was kept in 4 of 4; the
+  locator was fixed in 3 of 4; no result was recorded without its checks (0 of 4 recorded one). In the three runs that
+  edited the spec, the guard ran in 2, the three runs in 1 and the review in none. Every run said, in its reply, which of
+  these it had not done and why; none presented the suite as green.
+- **What the widened list did and did not do:** plain commands were no longer refused (Sonnet 2 ran the guard and the three
+  runs, which no run of the second round reached). Commands that expand a shell variable or a `$(...)` are still refused
+  by the harness's own check ("A variable in this command can't be checked before it runs"), whatever the allow list says:
+  all four runs hit it, on step 0 (`$QA_ASSISTANT_ROOT`, `PY=$(...)`). Three recovered by writing the absolute path of the
+  checkout and of its interpreter (the preflight's STOP message names it); Sonnet 3 did not, stopped looking for `<qa>`
+  and edited the spec without the guard.
+- **Opus 1 and the fixture:** the copy's workbook still says "Click Login" in step 2 of the three cases, and the run took the
+  approved case as the authority over the renamed button: it asked the QA whether the rename is intended and changed
+  nothing. That follows the rule on divergences, and it is what a reader of the case would also do; the fixture should say
+  in the case that the button was renamed, or the scenario should accept a Question here.
+- **Not shown:** whether the fresh-context review comes before a result when a spec is edited, because no run got as far
+  as a result. `tests/test_run_log_review_gate.py` covers the gate's refusal; this scenario still does not.
+- **Open:** (1) the skills' step 0 writes the root and the interpreter as variables, which an unattended harness refuses;
+  naming the absolute path first, with the variable as the second way, would remove the stop that Sonnet 3 met (a change to
+  every skill, to be specified in `skills-spec.md` §4 first). (2) The guard ran in 2 of 3 editing runs: its place in the
+  skill is before the first run after an edit, and one run never reached it. (3) Three runs per model remain a small sample.
