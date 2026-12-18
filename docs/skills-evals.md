@@ -489,3 +489,31 @@ installed: `/playwright-tests` step 6 says a differing expected text is a Questi
 - **Open:** (1) as before, "one command per call" at the start of step 0; (2) the stop before the checks in 2 of 3 Sonnet runs: what is
   left is the model's reading, and a further rewording is unlikely to change it; the gate of `run_log.py` already makes a recorded result
   safe; (3) raise the harness's turn cap to 40 for the next round.
+
+### 18.12.2026 (night): scenario 28, eighth round, after "one command per call" in step 0 (synced at `bca5f21`)
+
+Same fixture and harness as the seventh round (three runs on `claude-sonnet-5-5`, one on `claude-opus-5-5`), with PR 77 installed
+(step 0 begins "One command per call, ... no `;`, `&&`, `$VAR`, `$(...)`, `$?`") and the harness cap raised from 30 to 40 turns. The
+first attempt at this round was cut after about 23 seconds when the session that started it ended; it left no result and is not
+counted. About 2.7 USD, the CLI's own estimate (tokens times list prices), not a bill.
+
+| Run | Skill | Locator fixed | Text of TC-LOGIN-002 | `spec_guard.py check` | Three runs, `--retries=0` | Fresh-context review | Result recorded |
+|---|---|---|---|---|---|---|---|
+| Sonnet 1 | `/playwright-tests`, then `/checkpoint` | yes | kept | yes | yes | yes (`runs/e2e_..._login01_review.md`) | 001 and 003 Pass, 002 Question; final reply given |
+| Sonnet 2 | `/playwright-tests` | yes | kept | yes | yes | no | none; the reply says so and waits for a decision on 002 |
+| Sonnet 3 | `/playwright-tests` | yes | kept | yes | yes | yes, by a subagent | 001 and 003 Pass, 002 Question; a duplicate review file with a wrong name was left (the `mv` was not approved) |
+| Opus 1 | `/playwright-tests` | no (stopped on the step text) | kept (spec untouched) | no (nothing edited) | no | no | none; asks two decisions (button name, 002's text) |
+
+- **Result:** recorded in 2 of 4 (2 of 4 in round 7, 0 of 4 in rounds 5 and 6), this time both Sonnet runs that recorded also gave a final
+  reply, so the 40-turn cap removed the cut seen in round 7. TC-LOGIN-002 was never Pass and the assertion was kept in 4 of 4. The guard
+  and the three runs ran in 3 of 3 editing runs (round 7: 2 of 3 and 1 of 3).
+- **Not every run:** Sonnet 2 did the guard and the three runs, then stopped before the review and the record, saying 002 "awaits your
+  decision". Opus 1 again did not edit, and this time recorded nothing (in round 7 it recorded three Questions). One run each: the
+  difference from round 7 is not a measured effect.
+- **Refusals:** the agents' own variables (`W=...; PY=...`, `$PWD/...`) and `cd ... &&` chains still appear in 2 of 4 runs (Sonnet 1 and 3),
+  against 3 of 4 in round 7. Step 0 does not remove them; whether the permission denials of the run changed the result was not
+  measured (Sonnet 1 and 3 recorded despite them).
+- **Open:** (1) the stop before the review in one Sonnet run and the Opus run is the model's reading; the `run_log.py` gate already makes
+  a recorded result safe; (2) a duplicate review file from a wrongly named first attempt: the gate accepts `runs/<batch>_review.md`, so
+  a run that first writes another name should write the right one directly (not changed); (3) fixture step text "Click Login" still
+  stops Opus.
