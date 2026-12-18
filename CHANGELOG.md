@@ -5,6 +5,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions of th
 
 ## Unreleased
 
+### Changed (step 0 of the nine skills, 2026-12-18)
+- Step 0 reads the root with `printenv QA_ASSISTANT_ROOT` and asks for `<qa>` and `python` written out in every command, never
+  as `$VAR` or `$(...)`. An unattended harness refuses a command that expands a variable; in the third round of scenario 28
+  that stopped one of four runs before it found `<qa>`. Specified in `docs/skills-spec.md` §4, `procedures/preflight.md`
+  and `technique-workspaces.md` §2; the nine skills carry the same text (`test_skills.py` compares it).
+
 ### Added / Fixed (audit of the framework with a real workspace, 2026-12-17)
 - `scripts/worktree_evidence.py`: lists, and with `--yes` copies to the main checkout, the git-ignored evidence that exists
   only in a worktree. `qa_report.py audit` says when a missing file is in another worktree, and run
