@@ -5,6 +5,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions of th
 
 ## Unreleased
 
+### Fixed (name of the review file, 2026-12-18)
+- `rules.md` §19 now says what `<batch>` in `runs/<batch>_review.md` is: the batch's name without `batch_` (the log `runs/batch_X.json`
+  has its review in `runs/X_review.md`, the only name the gate reads). Scenario 28, round 8: one run wrote `runs/batch_X_review.md` first
+  and had to rename it.
+
 ### Changed (step 0 asks for plain commands, 2026-12-18)
 - Step 0 of the nine skills now begins with "One command per call, <qa> and `python` written out, no `;`, `&&`, `$VAR`, `$(...)`, `$?`":
   in scenario 28 the agents wrote those forms before reading any rule and had them refused. Same text in `docs/skills-spec.md` §4

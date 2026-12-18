@@ -306,7 +306,7 @@ before a result of a new or changed spec or flow is recorded:
   of its spec or flow, the guard's findings and the runner's result (JUnit or Maestro report, the failure message). It
   answers, per case: does the final assertion check the case's expected result (quote the line)? Is each guard finding
   justified by the case, not by what the application does now? Does it agree with the failure's class (test bug,
-  environment or tool, application)? Its answer is kept in `runs/<batch>_review.md`. When it disagrees, the case is
+  environment or tool, application)? Its answer is kept in `runs/<batch>_review.md`, where `<batch>` is the batch's name without `batch_` (the log `runs/batch_X.json` has its review in `runs/X_review.md`; the gate looks only there). When it disagrees, the case is
   recorded as Question with both readings, never as Pass or Fail, until the QA decides. Without a tool to start such a
   reviewer, say "review not independent" in the summary and show the QA the findings before recording.
 - **The gate.** The order is enforced, not only written: in a `flows` batch, `run_log.py add` refuses a Pass, Fail or
